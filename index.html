@@ -277,6 +277,8 @@ header .saved{font-size:11px;text-align:right;line-height:1.2}
 .tfull.multi{background:#111}.tfull .dot{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(91,75,245,.6);border:3px solid #fff;pointer-events:none}.tfull .tmc{position:absolute;top:40%;width:100%;text-align:center;color:#fff;font-size:22px;font-weight:700}
 #tester details.tdet{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}#tester details.tdet summary{font-weight:600;font-size:15px;cursor:pointer}
 header .hdinfo{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}header .hdinfo .saved{margin-left:0}header .credit{font-size:11px;color:var(--mute);white-space:nowrap}
+#gate .gcred{font-size:12px;color:var(--mute);margin-top:22px}
+#tester .tcred{font-size:12px!important;color:var(--mute)!important;text-align:center;margin-top:26px}
 </style>
 </head>
 <body>
@@ -2690,7 +2692,7 @@ function tAudio(t){try{if(navigator.audioSession)navigator.audioSession.type=t}c
 var TSTREAMS=[],TLIS=[];function tStopAll(){tAudio("auto");TSTREAMS.forEach(function(s){try{s.getTracks().forEach(function(t){t.stop()})}catch(e){}});TSTREAMS=[];TLIS.forEach(function(f){try{f()}catch(e){}});TLIS=[]}
 function tDraw(){var w=document.getElementById("tester");if(!w||!TST)return;w.innerHTML="";var c=mk("div","tbox");w.appendChild(c);
  var hd=mk("div","thd"),x=mk("button","back","✕");x.setAttribute("aria-label","Fechar testador");x.onclick=function(){if(TST.step>=0&&TST.step<TDEF.length&&!confirm("Sair do teste? O que foi feito até aqui não será salvo."))return;tClose()};hd.appendChild(x);
- var h=mk("div");h.appendChild(mk("b",0,"Testador de iPhone"));var done=TST.itens.filter(function(i){return i.res}).length;h.appendChild(mk("small",0,TST.step<0?"Antes de começar":TST.step>=TDEF.length?"Laudo":"Teste "+(TST.step+1)+" de "+TDEF.length+" · "+done+" respondidos"));hd.appendChild(h);c.appendChild(hd);
+ var h=mk("div");h.style.flex="1";h.appendChild(mk("b",0,"Testador de iPhone"));var done=TST.itens.filter(function(i){return i.res}).length;h.appendChild(mk("small",0,TST.step<0?"Antes de começar":TST.step>=TDEF.length?"Laudo":"Teste "+(TST.step+1)+" de "+TDEF.length+" · "+done+" respondidos"));hd.appendChild(h);c.appendChild(hd);setTimeout(function(){c.appendChild(mk("p","tcred","Criador: João Victor Camelo"))},0);
  if(TST.step>=0&&TST.step<TDEF.length){var pb=mk("div","tprog"),bar=mk("i");bar.style.width=Math.round(TST.step/TDEF.length*100)+"%";pb.appendChild(bar);c.appendChild(pb)}
  if(TST.step<0)return tIntro(c);if(TST.step>=TDEF.length)return tFim(c);tStep(c,TDEF[TST.step])}
 function tFld(c,l,k,ph,mode){var lb=mk("label",0,l),i=mk("input","fld");i.placeholder=ph||"";i.value=TST[k]||"";if(mode)i.inputMode=mode;i.oninput=function(){TST[k]=i.value};lb.appendChild(i);c.appendChild(lb);return i}
@@ -2948,7 +2950,7 @@ function wipeLocal(keepUid){try{var ks=[];for(var i=0;i<localStorage.length;i++)
 
 /* tela de login */
 function gate(mode,msg){var g=document.getElementById("gate");if(!g){g=mk("div");g.id="gate";document.body.appendChild(g)}g.innerHTML="";g.style.display="flex";var c=mk("div","gbox");g.appendChild(c);
- var lg=mk("img","glogo");lg.src="logo-hbtech.png";lg.alt="HBTECH";c.appendChild(lg);
+ var lg=mk("img","glogo");lg.src="logo-hbtech.png";lg.alt="HBTECH";c.appendChild(lg);setTimeout(function(){c.appendChild(mk("p","gcred","Criador: João Victor Camelo"))},0);
  if(mode==="wait"||mode==="blocked"||mode==="msg"){c.appendChild(mk("p",0,msg||(mode==="wait"?"Seu cadastro foi feito. Peça para o admin liberar seu acesso. Esta tela abre sozinha quando ele liberar.":"Seu acesso está bloqueado. Fale com o admin.")));var so=mk("button","btn","Sair");so.onclick=sair;c.appendChild(so);return}
  if(mode==="nova"){c.appendChild(mk("p",0,"Crie sua nova senha."));var np=mk("input","fld");np.type="password";np.autocomplete="new-password";np.placeholder="Nova senha (mínimo 6)";c.appendChild(np);var ok2=mk("button","btn pri","Salvar senha"),er2=mk("p","gerr");ok2.onclick=function(){if((np.value||"").length<6){er2.textContent="Use pelo menos 6 caracteres.";return}ok2.disabled=true;SBC.auth.updateUser({password:np.value}).then(function(r){ok2.disabled=false;if(r.error){er2.textContent="Não deu certo: "+r.error.message;return}location.hash="";location.reload()})};c.appendChild(ok2);c.appendChild(er2);return}
  var cad=mode==="cad";c.appendChild(mk("p",0,cad?"Crie sua conta. Depois o admin libera seu acesso.":"Entre com seu e-mail e senha."));
@@ -3107,6 +3109,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221075956 -->
+<!-- versao 20261221080113 -->
 </body>
 </html>
