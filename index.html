@@ -2706,7 +2706,20 @@ function tStep(c,def){var it=tItem(def.k);c.appendChild(mk("div","tgrp",def.g.to
  if(it.res)S(it.res==="ok"?"Marcado: funciona"+(it.val?" ("+it.val+")":""):it.res==="falha"?"Marcado: com defeito":"Pulado",it.res==="ok"?true:it.res==="falha"?false:null);
  var T=TRUN[def.k];if(T)T(area,S,function(res,val){it.res=res;if(val!==undefined)it.val=val;S((res==="ok"?"✓ Passou":"✕ Falhou")+(val?" · "+val:""),res==="ok")});
  if(def.v){var r=mk("div","two"),l1=mk("label",0,"Capacidade máxima (%)"),i1=mk("input","fld");i1.inputMode="numeric";i1.value=(it.val||"").split("|")[0]||"";l1.appendChild(i1);var l2=mk("label",0,"Ciclos (se aparecer)"),i2=mk("input","fld");i2.inputMode="numeric";i2.value=(it.val||"").split("|")[1]||"";l2.appendChild(i2);r.appendChild(l1);r.appendChild(l2);area.appendChild(r);
-  function upd(){it.val=(i1.value||"")+"|"+(i2.value||"");var p=+i1.value;if(p){S(p>=80?"Bateria em bom estado ("+p+"%)":"Bateria abaixo de 80%: a Apple recomenda troca",p>=80)}}i1.oninput=i2.oninput=upd}
+  var rt=mk("div","chips");var nov=/iphone\s*(1[5-9]|air)/i.test(TST.aparelho||"");var RATED=(it.val||"").split("|")[3]==="500"?500:(it.val||"").split("|")[3]==="1000"?1000:(nov?1000:500);
+  [[500,"Até iPhone 14 (80% em 500 ciclos)"],[1000,"iPhone 15 ou mais novo (80% em 1000)"]].forEach(function(z){var bb=mk("button",0,z[1]);function pin(){bb.style.background=RATED===z[0]?"var(--acc)":"";bb.style.color=RATED===z[0]?"var(--accink)":""}pin();bb.onclick=function(){RATED=z[0];[].forEach.call(rt.children,function(x){x.style.background="";x.style.color=""});pin();upd()};rt.appendChild(bb)});area.appendChild(rt);
+  var an=mk("div","cbox");an.style.marginTop="8px";an.style.display="none";area.appendChild(an);
+  function upd(){var p=+i1.value,c=+i2.value,ver="";an.innerHTML="";an.style.display="none";
+   if(p&&i2.value!==""){var ref=Math.max(50,100-20*(c/RATED)),dif=p-ref,susp=RATED===1000?300:150,cor="",tit="",txt="";
+    if(p>=100&&c>=susp){cor="#e5484d";tit="🚩 Suspeito de manipulação";txt="100% de saúde com "+c+" ciclos não é normal (o esperado seria por volta de "+Math.round(ref)+"%). Pode ser bateria com chip reprogramado ou saúde zerada por aparelho de bancada. Confira em Peças e Histórico se aparece “Peça desconhecida”."}
+    else if(c<15){cor="#f2a600";tit="🔄 Ciclos quase zerados";txt="Com "+c+" ciclos, a bateria é nova ou foi trocada. Se o aparelho não é novo, confira em Peças e Histórico se ela é genuína: em bateria paralela com chip reprogramado, os ciclos também podem ser zerados."}
+    else if(dif>8){cor="#f2a600";tit="⚠️ Acima do esperado";txt=p+"% com "+c+" ciclos está "+Math.round(dif)+" pontos acima do normal (por volta de "+Math.round(ref)+"%). Pode ser saúde manipulada. Confira Peças e Histórico e a autonomia real."}
+    else if(dif>=-8){cor="var(--ok)";tit="✓ Coerente";txt=p+"% com "+c+" ciclos está dentro do esperado (por volta de "+Math.round(ref)+"%). Sem sinal de manipulação."}
+    else{cor="var(--mute)";tit="📉 Desgaste maior que a média";txt=p+"% com "+c+" ciclos está abaixo do normal (por volta de "+Math.round(ref)+"%). A bateria desgastou mais rápido (calor, uso intenso), mas isso não indica manipulação."}
+    var h=mk("b",0,tit);h.style.color=cor;an.appendChild(h);an.appendChild(mk("p",0,txt));if(p<80)an.appendChild(mk("p","gerr","Abaixo de 80%: a Apple recomenda a troca da bateria."));
+    an.appendChild(mk("p","hint","Cálculo de referência: a Apple informa 80% de capacidade em "+RATED+" ciclos completos. É uma estimativa: uso e calor mudam o desgaste."));an.style.display="block";ver=tit.replace(/^[^A-Za-zÀ-ú]+/,"")}
+   it.val=(i1.value||"")+"|"+(i2.value||"")+"|"+ver+"|"+RATED;if(p)S(p>=80?"Bateria em bom estado ("+p+"%)":"Bateria abaixo de 80%: a Apple recomenda troca",p>=80)}
+  i1.oninput=i2.oninput=upd;upd()}
  tNav(c,def)}
 function tFull(cls){var f=mk("div","tfull "+(cls||""));document.body.appendChild(f);var ex=mk("button","tfx","Terminar");ex.onclick=function(ev){ev.stopPropagation();f.remove()};f.appendChild(ex);return {f:f,ex:ex}}
 var TRUN={
@@ -2816,7 +2829,7 @@ function tResumoTxt(r){return r==="ok"?"✅ OK":r==="falha"?"❌ Com defeito":r=
 function tFim(c){var ok=0,fa=0,pu=0;TST.itens.forEach(function(i){if(i.res==="ok")ok++;else if(i.res==="falha")fa++;else pu++});
  var sm=mk("div","cbox"),g=mk("div","dgrid");[["Funcionando",ok],["Com defeito",fa],["Pulados / sem teste",pu]].forEach(function(z,ix){var d=mk("div");d.appendChild(mk("small",0,z[0]));var bb=mk("b",0,String(z[1]));bb.style.fontSize="24px";if(ix===1&&z[1])bb.style.color="#e5484d";if(ix===0)bb.style.color="var(--ok)";d.appendChild(bb);g.appendChild(d)});sm.appendChild(g);c.appendChild(sm);
  c.appendChild(mk("p",0,TST.aparelho+(TST.imei?" · IMEI "+TST.imei:"")+(TST.cliente?" · "+TST.cliente:"")+(TST.os?" · OS "+TST.os:"")));
- TDEF.forEach(function(d,ix){var it=tItem(d.k),r=mk("button","trow");r.appendChild(mk("span",0,d.t+(it.val&&d.k!=="bateria"?" · "+it.val:d.k==="bateria"&&it.val&&it.val!=="|"?" · "+it.val.split("|")[0]+"%"+(it.val.split("|")[1]?" · "+it.val.split("|")[1]+" ciclos":""):"")+(it.obs?" · "+it.obs:"")));r.appendChild(mk("b",0,tResumoTxt(it.res)));r.onclick=function(){TST.step=ix;tDraw()};c.appendChild(r)});
+ TDEF.forEach(function(d,ix){var it=tItem(d.k),r=mk("button","trow");r.appendChild(mk("span",0,d.t+(it.val&&d.k!=="bateria"?" · "+it.val:d.k==="bateria"&&it.val&&it.val.split("|")[0]?" · "+it.val.split("|")[0]+"%"+(it.val.split("|")[1]?" · "+it.val.split("|")[1]+" ciclos":"")+(it.val.split("|")[2]?" · "+it.val.split("|")[2]:""):"")+(it.obs?" · "+it.obs:"")));r.appendChild(mk("b",0,tResumoTxt(it.res)));r.onclick=function(){TST.step=ix;tDraw()};c.appendChild(r)});
  var sv=mk("button","btn pri",TST.salvo?"✓ Laudo salvo":"Salvar laudo"),er=mk("p","gerr");c.appendChild(sv);c.appendChild(er);
  sv.onclick=function(){if(TST.salvo)return;sv.disabled=true;sv.textContent="Salvando…";var body=JSON.parse(JSON.stringify(TST));delete body.step;delete body.salvo;
   var pr=SBC?SBC.rpc("enviar_laudo",{p_id:TST.id,p_body:body}).then(function(r){if(r.error)throw new Error(r.error.message)}):Promise.reject(new Error("sem conexão"));
@@ -2825,7 +2838,7 @@ function tFim(c){var ok=0,fa=0,pu=0;TST.itens.forEach(function(i){if(i.res==="ok
  var nw=mk("button","btn","Testar outro aparelho");nw.onclick=function(){tStopAll();TST=tNovo();TST.step=-1;tDraw()};c.appendChild(nw)}
 function laudoPDF(L,btn){busy(btn);var ok=0,fa=0;L.itens.forEach(function(i){if(i.res==="ok")ok++;else if(i.res==="falha")fa++});
  var B=[{t:"kv",k:"Aparelho",v:L.aparelho||"—"},{t:"kv",k:"iOS",v:L.ios||"—"}].concat(L.imei?[{t:"kv",k:"IMEI",v:L.imei}]:[]).concat(L.cliente?[{t:"kv",k:"Cliente",v:L.cliente}]:[]).concat(L.os?[{t:"kv",k:"OS",v:String(L.os)}]:[]).concat([{t:"kv",k:"Data do teste",v:new Date(L.t).toLocaleString("pt-BR")},{t:"kv",k:"Técnico",v:L.tecnico||"—"},{t:"line"},{t:"kv",k:"Funcionando",v:String(ok),b:1},{t:"kv",k:"Com defeito",v:String(fa),b:1}]);
- var gs=[];TDEF.forEach(function(d){if(gs.indexOf(d.g)<0)gs.push(d.g)});gs.forEach(function(gn){B.push({t:"h",v:gn});TDEF.filter(function(d){return d.g===gn}).forEach(function(d){var it=(L.itens||[]).filter(function(i){return i.k===d.k})[0]||{},val=d.k==="bateria"&&it.val&&it.val!=="|"?it.val.split("|")[0]+"%"+(it.val.split("|")[1]?", "+it.val.split("|")[1]+" ciclos":""):it.val;B.push({t:"kv",k:d.t+(val?" ("+val+")":"")+(it.obs?" – "+it.obs:""),v:it.res==="ok"?"OK":it.res==="falha"?"COM DEFEITO":it.res==="pulado"?"Pulado":"Não testado",b:it.res==="falha"?1:0})})});
+ var gs=[];TDEF.forEach(function(d){if(gs.indexOf(d.g)<0)gs.push(d.g)});gs.forEach(function(gn){B.push({t:"h",v:gn});TDEF.filter(function(d){return d.g===gn}).forEach(function(d){var it=(L.itens||[]).filter(function(i){return i.k===d.k})[0]||{},val=d.k==="bateria"&&it.val&&it.val.split("|")[0]?it.val.split("|")[0]+"%"+(it.val.split("|")[1]?", "+it.val.split("|")[1]+" ciclos":"")+(it.val.split("|")[2]?" – "+it.val.split("|")[2]:""):it.val;B.push({t:"kv",k:d.t+(val?" ("+val+")":"")+(it.obs?" – "+it.obs:""),v:it.res==="ok"?"OK":it.res==="falha"?"COM DEFEITO":it.res==="pulado"?"Pulado":"Não testado",b:it.res==="falha"?1:0})})});
  B.push({t:"small",v:"Laudo gerado pelo testador HBTECH. Os testes automáticos usam os recursos que o navegador do iPhone libera; os demais foram conferidos pelo técnico. Não substitui o diagnóstico oficial da Apple."});B.semAssin=false;
  buildPDF(B,"Laudo de teste do aparelho").then(function(bl){sharePDF(bl,"Laudo "+slug(L.aparelho)+" "+new Date(L.t).toLocaleDateString("pt-BR").replace(/\//g,"-")+".pdf",btn)})}
 function tLink(){return location.origin+location.pathname+"#testador"}
@@ -3077,6 +3090,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221074526 -->
+<!-- versao 20261221074904 -->
 </body>
 </html>
