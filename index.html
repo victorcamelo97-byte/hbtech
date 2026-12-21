@@ -692,7 +692,7 @@ function pdfOS(o,btn){busy(btn);var B=[{t:"kv",k:"Cliente",v:o.cliente||"—"},{
  Promise.all((o.fotos||[]).map(loadImg)).then(function(ims){B.forEach(function(b){if(b.t==="imgs")b.list=ims});return buildPDF(B,"Ordem de Serviço nº "+o.num)}).then(function(bl){sharePDF(bl,"OS "+o.num+" "+slug(o.cliente)+".pdf",btn)})}
 function pdfRecibo(v,btn){busy(btn);var c=calc(v),B=[{t:"kv",k:"Cliente",v:v.cliente||"—"},{t:"kv",k:"Aparelho",v:v.aparelho||"—"},{t:"kv",k:"Data",v:new Date(v.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})},{t:"h",v:"Serviços"}];
  (v.itens||[]).forEach(function(i){B.push({t:"kv",k:i.nome||"Serviço",v:R2((+i.peca||0)+(+i.mo||0))})});B.push({t:"line"});if(c.desc){B.push({t:"kv",k:"Subtotal",v:R2(c.bruto)});B.push({t:"kv",k:"Desconto",v:"- "+R2(c.desc)})}B.push({t:"kv",k:"Total pago",v:R2(c.total),b:1});
- B.push({t:"h",v:"Pagamento"});(v.pag||[]).forEach(function(p){B.push({t:"kv",k:p.f,v:R2(p.v)})});B.push({t:"h",v:"Garantia"});B.push({t:"p",v:warrShort()});
+ B.push({t:"h",v:"Pagamento"});(v.pag||[]).forEach(function(p){B.push({t:"kv",k:p.f,v:R2(p.v)})});B.push({t:"h",v:"Termo de garantia"});B.push({t:"small",v:warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")});
  buildPDF(B,"Recibo").then(function(bl){sharePDF(bl,"Recibo "+slug(v.cliente)+".pdf",btn)})}
 function pdfQuote(q,items,grand,d,btn){busy(btn);var B=[];if(q.cl)B.push({t:"kv",k:"Cliente",v:q.cl});if(q.mod)B.push({t:"kv",k:"Aparelho",v:q.mod});B.push({t:"h",v:"Serviços"});items.forEach(function(i){B.push({t:"kv",k:i.nome,v:R2((+i.peca||0)+(+i.mo||0))})});B.push({t:"line"});if(d>0){B.push({t:"kv",k:"Subtotal",v:R2(grand)});B.push({t:"kv",k:"Desconto",v:"- "+R2(d)})}B.push({t:"kv",k:"Total",v:R2(grand-d),b:1});
  B.push({t:"h",v:"Condições"});B.push({t:"p",v:(FOOT?FOOT+" ":"")+"Orçamento válido por 10 dias."});if(WON)B.push({t:"p",v:warrShort()});
@@ -891,6 +891,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221024408 -->
+<!-- versao 20261221025127 -->
 </body>
 </html>
