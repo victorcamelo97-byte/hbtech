@@ -3315,7 +3315,9 @@ QRCode.createBytes = function(buffer, rsBlocks) {
 module.exports = QRCode;
 M["index"]=module.exports})();
 var Q=M["index"],L=M["QRErrorCorrectLevel"];return function(txt,lvl){var q=new Q(-1,L[lvl||"M"]);q.addData(txt);q.make();return q}})();
-function qrCanvas(txt,px){var q=QRGEN(txt,"M"),n=q.getModuleCount(),b=4,c=document.createElement("canvas"),sc=Math.max(2,Math.floor(px/(n+2*b)));c.width=c.height=(n+2*b)*sc;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+b)*sc,(r+b)*sc,sc,sc);c.className="qrc";c.setAttribute("role","img");c.setAttribute("aria-label","QR Code");return c}
+function qrCanvas(txt,px){var q=QRGEN(txt,"M"),n=q.getModuleCount(),b=4,c=document.createElement("canvas"),sc=Math.max(2,Math.floor(px/(n+2*b)));c.width=c.height=(n+2*b)*sc;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+b)*sc,(r+b)*sc,sc,sc);var im=new Image();im.src=c.toDataURL("image/png");im.className="qrc";im.alt="QR Code do eSIM";return im}
+function esimLink(lpa){return "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata="+lpa.replace(/\s/g,"")}
+function esimBtn(lpa,txt){var a=mk("a","btn pri",txt||"📲 Instalar neste iPhone");a.href=esimLink(lpa);a.target="_blank";a.rel="noopener";return a}
 var ESIM_ID="";function esimCode(){if(!ESIM_ID)ESIM_ID="HBTECH-TESTE-"+Date.now().toString(36).toUpperCase();return "LPA:1$rsp.hbtech-teste.com.br$"+ESIM_ID}
 function drawEsim(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Teste de eSIM");h.appendChild(mk("small",0,"Para conferir a função eSIM depois do reparo"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var c1=mk("div","cbox");c1.appendChild(mk("h3",0,"1. O iPhone enxerga o chip eSIM?"));
@@ -3326,11 +3328,12 @@ function drawEsim(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setA
  c2.appendChild(mk("p",0,"No iPhone em teste, conectado ao Wi-Fi: Ajustes › Celular › Adicionar eSIM › Usar QR Code. Aponte para este código. A câmera do iPhone também reconhece."));
  c2.appendChild(mk("p",0,"O esperado: o iPhone reconhece o código como plano celular e começa a ativação. No fim, a ativação dá erro, porque este eSIM é só de teste e não existe em nenhuma operadora. Esse erro é normal."));
  c2.appendChild(mk("p","hint","Se o EID aparece e o iPhone abre a tela de ativação ao ler o código, a função eSIM está respondendo. Se a opção Adicionar eSIM não aparece, ou o iPhone não reage ao código, suspeite da placa."));
+ c2.appendChild(esimBtn(esimCode()));c2.appendChild(mk("p","hint","Para testar no próprio iPhone em que você está usando o app (iOS 17.4 ou mais novo): toque no botão acima. Também funciona tocar e segurar o QR Code e escolher Adicionar eSIM. O iPhone abre a tela de instalação do eSIM."));
  var nv=mk("button","btn","Gerar outro código de teste");nv.onclick=function(){ESIM_ID="";drawFerr()};c2.appendChild(nv);v.appendChild(c2);
  var c3=mk("div","cbox");c3.appendChild(mk("h3",0,"3. Teste completo (opcional)"));
  c3.appendChild(mk("p","hint","Tem um código de ativação de um eSIM de verdade (operadora ou eSIM de viagem)? Cole aqui (começa com LPA:1$) para gerar o QR dele. Um eSIM de verdade normalmente só pode ser instalado uma vez."));
  var x=mk("input","fld");x.style.fontSize="15px";x.style.letterSpacing="0";x.autocomplete="off";x.autocapitalize="off";x.spellcheck=false;x.placeholder="LPA:1$...";c3.appendChild(x);var w2=mk("div");w2.style.cssText="display:flex;justify-content:center;margin-top:10px";c3.appendChild(w2);var er=mk("p","hint");c3.appendChild(er);
- x.oninput=function(){w2.innerHTML="";er.textContent="";var t=x.value.trim();if(!t)return;if(!/^LPA:1\$[^$\s]+\$/i.test(t)){er.textContent="O código precisa começar com LPA:1$ seguido do servidor e do código de ativação.";return}try{w2.appendChild(qrCanvas(t,px))}catch(e){er.textContent="Código grande demais para gerar o QR."}};
+ x.oninput=function(){w2.innerHTML="";er.textContent="";var t=x.value.trim();if(!t)return;if(!/^LPA:1\$[^$\s]+\$/i.test(t)){er.textContent="O código precisa começar com LPA:1$ seguido do servidor e do código de ativação.";return}try{w2.appendChild(qrCanvas(t,px));w2.style.flexDirection="column";w2.style.alignItems="center";w2.appendChild(esimBtn(t,"📲 Instalar este eSIM neste iPhone"))}catch(e){er.textContent="Código grande demais para gerar o QR."}};
  v.appendChild(c3)}
 /* nuvem: banco de dados na sua conta Claude */
 var LOCALMODE=false,CDB=null,CROOT=null,CASSETS=null,CWAIT=true,CERR="",CUR=1,PEND=0,CTIMEOUT=false,CFG={last:null,touched:false,timer:0,busy:false};
@@ -3571,6 +3574,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221053700 -->
+<!-- versao 20261221053945 -->
 </body>
 </html>
