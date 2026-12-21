@@ -277,3 +277,12 @@ on conflict (id) do nothing;
 drop policy if exists fotos_upload on storage.objects;
 create policy fotos_upload on storage.objects for insert to authenticated
 with check (bucket_id = 'fotos' and public.is_staff());
+
+-- ---------- ajustes de segurança ----------
+alter function public.strip_priv(jsonb) set search_path = public;
+revoke execute on function public.my_role() from public, anon;
+revoke execute on function public.is_admin() from public, anon;
+revoke execute on function public.is_staff() from public, anon;
+grant execute on function public.my_role() to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_staff() to authenticated;
