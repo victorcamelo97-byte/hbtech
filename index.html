@@ -2679,7 +2679,7 @@ var TDEF=[
  {k:"bateria",g:"Energia",t:"Saúde da bateria",v:1,d:"Abra Ajustes › Bateria › Saúde e Carregamento. Anote a capacidade máxima (%) e, se aparecer, a contagem de ciclos (Ajustes › Geral › Sobre)."},
  {k:"pecas",g:"Peças",t:"Peças e histórico de serviço",d:"Toque no botão para abrir Ajustes › Geral › Sobre e veja “Peças e Histórico de Serviço” (iOS 15.2 ou mais novo). Depois marque abaixo o que aparece para cada peça."},
  {k:"teclado",g:"Tela",t:"Teclado e digitação",a:1,d:"Digite no campo abaixo. Todas as teclas têm que responder."},
- {k:"brilho",g:"Tela",t:"Brilho e True Tone",d:"Na Central de Controle, mude o brilho do mínimo ao máximo. Se o modelo tiver, ligue e desligue o True Tone."}];
+ {k:"brilho",g:"Tela",t:"Brilho e True Tone",d:"Abra a tela branca, puxe a Central de Controle e leve o brilho do mínimo ao máximo. Segure o controle de brilho e ligue e desligue o True Tone."}];
 function tNovo(){return {id:"ld"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),t:Date.now(),aparelho:tModelo(),ios:tIOS(),imei:"",cliente:"",os:"",tecnico:ME?(ME.nome||ME.email):"",tela:{w:screen.width,h:screen.height,d:window.devicePixelRatio||1},itens:TDEF.map(function(x){return {k:x.k,res:null,obs:"",val:""}}),pub:TSTPUB}}
 function tItem(k){return TST.itens.filter(function(i){return i.k===k})[0]}
 function tSet(k,res,val){var it=tItem(k);it.res=res;if(val!==undefined)it.val=val;tDraw()}
@@ -2802,6 +2802,12 @@ var TRUN={
    it.val=ks.length?(des.length?"desconhecida: "+des.join(", "):"")+(des.length&&gen.length?" · ":"")+(gen.length?"genuína: "+gen.join(", "):"")+(!des.length&&!gen.length?"sem peças trocadas":""):"";
    if(des.length)S("⚠️ Peça desconhecida: "+des.join(", ")+". Foi trocada por peça não original ou sem calibração da Apple.",false);else if(ks.length)S("✓ Nenhuma peça desconhecida.",true)}
   if(Object.keys(st).length)sum()},
+ brilho:function(a,S,R){function full(bg,txt){var F=tFull("cor");F.f.style.background=bg;var l=mk("div","tmc",txt);l.style.color=/fff|white|#f/.test(bg)?"#111":"#fff";l.style.fontSize="17px";l.style.padding="0 24px";F.f.insertBefore(l,F.ex);F.f.onclick=function(ev){if(ev.target===F.f||ev.target===l)l.style.display=l.style.display==="none"?"":"none"}}
+  var r=mk("div","two"),b1=mk("button","btn","⬜ Tela branca"),b2=mk("button","btn","⬛ Tela preta");r.appendChild(b1);r.appendChild(b2);a.appendChild(r);var b3=mk("button","btn","🌈 Degradê de cinzas");a.appendChild(b3);
+  b1.onclick=function(){full("#ffffff","Puxe a Central de Controle e leve o brilho do mínimo ao máximo. A tela tem que clarear e escurecer por igual, sem manchas. Ligue e desligue o True Tone: o branco tem que ficar mais amarelado e voltar. Toque para esconder este texto.")};
+  b2.onclick=function(){full("#000000","No brilho máximo, procure luz vazando nas bordas ou pontos acesos. Toque para esconder este texto.")};
+  b3.onclick=function(){full("linear-gradient(90deg,#000,#fff)","O degradê tem que ser suave, sem faixas ou cores estranhas. Toque para esconder este texto.")};
+  a.appendChild(mk("p","hint","O app não consegue mudar o brilho nem o True Tone sozinho: o iPhone não deixa. Use estas telas como fundo e mexa pela Central de Controle (deslize de cima, no canto direito). Se o botão do True Tone não aparecer ao segurar o brilho, o sensor de luz ambiente pode estar com defeito (comum após troca de tela sem transferir o chip)."))},
  camtras:function(a,S,R){tCam(a,S,R,"environment")},
  camfront:function(a,S,R){tCam(a,S,R,"user")},
  flash:function(a,S,R){var b=mk("button","btn","Tentar acender pelo app");a.appendChild(b);b.onclick=function(){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){TSTREAMS.push(s);var tr=s.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(!cap.torch){S("O iOS não deixa o app acender a lanterna. Teste pela Central de Controle.");tr.stop();return}var on=false;b.textContent="Ligar / desligar lanterna";b.onclick=function(){on=!on;tr.applyConstraints({advanced:[{torch:on}]}).then(function(){if(on)R("ok","acendeu pelo app")},function(){S("Não consegui controlar a lanterna. Teste pela Central de Controle.")})};b.onclick()},function(){S("Sem permissão para a câmera.",false)})}},
@@ -3100,6 +3106,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221075057 -->
+<!-- versao 20261221075248 -->
 </body>
 </html>
