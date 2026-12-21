@@ -463,31 +463,34 @@ function bViewer(parent,sol,editing,onTap){
  im.onload=function(){setZ(BV.z||1)};place();setZ(BV.z||1);
  return {place:place,focus:function(i){var p=(sol.pts||[])[i];if(!p||p.x==null)return;if(BV.z<2.5)setZ(3);var r=box.getBoundingClientRect();box.scrollLeft=p.x*inn.offsetWidth-r.width/2;box.scrollTop=p.y*inn.offsetHeight-r.height/2;box.scrollIntoView({block:"nearest",behavior:"smooth"});var m=mks[i];if(m){m.classList.remove("on");void m.offsetWidth;m.classList.add("on")}}}}
 function drawBEdit(v,a,sol){
- if(!BV.draft)BV.draft=sol?JSON.parse(JSON.stringify(sol)):{id:"s"+Date.now()+"-"+Math.floor(Math.random()*1e4),a:a.id,mod:BV.mod,pts:[{n:a.t.replace(/^Localizar\s+/i,""),ref:""}],obs:"",img:"",link:""};
- var D=BV.draft;if(BV.act>=D.pts.length)BV.act=0;
- v.appendChild(bhead((sol?"Editar · ":"Cadastrar · ")+a.t,BV.mod,function(){BV.edit=false;BV.draft=null;if(!sol)BV.view="models";drawBanc()}));
+ if(!BV.draft){BV.orig=sol?JSON.parse(JSON.stringify(sol)):null;BV.draft=sol?JSON.parse(JSON.stringify(sol)):{id:"s"+Date.now()+"-"+Math.floor(Math.random()*1e4),a:a.id,mod:BV.mod,pts:[{n:a.t.replace(/^Localizar\s+/i,""),ref:""}],obs:"",img:"",link:""}}
+ var D=BV.draft;
+ function real(){return D.img||(D.obs||"").trim()||(D.link||"").trim()||D.pts.some(function(p){return (p.ref||"").trim()||p.x!=null})}
+ function commit(){clearTimeout(BV.t);if(!real())return;var i=-1;BSOL.forEach(function(x,j){if(x.id===D.id)i=j});if(i>-1)BSOL[i]=D;else BSOL.push(D);saveBS()}
+ function bc(){clearTimeout(BV.t);BV.t=setTimeout(commit,400)}if(BV.act>=D.pts.length)BV.act=0;
+ v.appendChild(bhead((sol?"Editar · ":"Cadastrar · ")+a.t,BV.mod,function(){commit();var had=real();BV.edit=false;BV.draft=null;if(!had)BV.view="models";drawBanc()}));
+ v.appendChild(mk("p","hint","As alterações são salvas automaticamente."));
  v.appendChild(mk("div","secl","PONTOS NA PLACA"));
  var viewer=null;
  D.pts.forEach(function(p,i){var g=mk("div","ped"+(i===BV.act?" sel":""));
-  var n=mk("input","fld");n.placeholder="Nome (ex.: Power On)";n.value=p.n||"";n.oninput=function(){p.n=n.value;if(viewer)viewer.place()};
-  var r=mk("input","fld");r.placeholder="Referência (ex.: J7700.1)";r.value=p.ref||"";r.autocapitalize="characters";r.oninput=function(){p.ref=r.value.trim();if(viewer)viewer.place()};
+  var n=mk("input","fld");n.placeholder="Nome (ex.: Power On)";n.value=p.n||"";n.oninput=function(){p.n=n.value;if(viewer)viewer.place();bc()};
+  var r=mk("input","fld");r.placeholder="Referência (ex.: J7700.1)";r.value=p.ref||"";r.autocapitalize="characters";r.oninput=function(){p.ref=r.value.trim();if(viewer)viewer.place();bc()};
   g.appendChild(n);g.appendChild(r);var ac=mk("div","acts");
   var mb=mk("button","btn",i===BV.act?(p.x!=null?"📍 Marcado: toque na placa para mudar":"Toque na placa para marcar"):(p.x!=null?"📍 Marcado · selecionar":"Selecionar para marcar"));mb.onclick=function(){BV.act=i;drawBanc()};ac.appendChild(mb);
-  if(p.x!=null){var cl=mk("button","btn","Tirar marca");cl.onclick=function(){delete p.x;delete p.y;drawBanc()};ac.appendChild(cl)}
-  if(D.pts.length>1){var rm=mk("button","btn","Remover");rm.onclick=function(){D.pts.splice(i,1);BV.act=0;drawBanc()};ac.appendChild(rm)}
+  if(p.x!=null){var cl=mk("button","btn","Tirar marca");cl.onclick=function(){delete p.x;delete p.y;commit();drawBanc()};ac.appendChild(cl)}
+  if(D.pts.length>1){var rm=mk("button","btn","Remover");rm.onclick=function(){D.pts.splice(i,1);BV.act=0;commit();drawBanc()};ac.appendChild(rm)}
   g.appendChild(ac);v.appendChild(g)});
  var ap=mk("button","btn","+ Adicionar ponto");ap.onclick=function(){D.pts.push({n:"",ref:""});BV.act=D.pts.length-1;drawBanc()};v.appendChild(ap);
  v.appendChild(mk("div","secl","IMAGEM DA PLACA"));
  var fl=mk("label","btn",D.img?"Trocar imagem":"Escolher print do boardview ou foto"),fi=mk("input");fi.type="file";fi.accept="image/*";fi.hidden=true;fl.appendChild(fi);v.appendChild(fl);
- fi.onchange=function(){var f=fi.files[0];if(!f)return;shrinkBig(f,function(u){D.img=u;BV.z=1;drawBanc()})};
- if(D.img){viewer=bViewer(v,D,true,function(x,y){var p=D.pts[BV.act];if(!p)return;p.x=Math.round(x*10000)/10000;p.y=Math.round(y*10000)/10000;setTimeout(drawBanc,0)})}
+ fi.onchange=function(){var f=fi.files[0];if(!f)return;shrinkBig(f,function(u){D.img=u;BV.z=1;commit();drawBanc()})};
+ if(D.img){viewer=bViewer(v,D,true,function(x,y){var p=D.pts[BV.act];if(!p)return;p.x=Math.round(x*10000)/10000;p.y=Math.round(y*10000)/10000;commit();setTimeout(drawBanc,0)})}
  else v.appendChild(mk("p","hint","Tire um print da placa no seu programa de boardview e escolha aqui. Depois toque na imagem para marcar cada ponto."));
- v.appendChild(mk("div","secl","INFORMAÇÕES DO ROTEIRO"));var ob=mk("textarea","fld");ob.rows=3;ob.placeholder="Ex.: BB 1. Encostar a pinça no pino 1 do J7700 e no GND.";ob.value=D.obs||"";ob.oninput=function(){D.obs=ob.value};v.appendChild(ob);
- v.appendChild(mk("div","secl","LINK DO BOARDVIEW (OPCIONAL)"));var lk=mk("input","fld");lk.type="url";lk.placeholder="https://…";lk.value=D.link||"";lk.oninput=function(){D.link=lk.value.trim()};v.appendChild(lk);
- var ac2=mk("div","acts");ac2.style.marginTop="14px";var sv2=mk("button","btn pri","Salvar"),cn=mk("button","btn","Cancelar");
- sv2.onclick=function(){D.pts=D.pts.filter(function(p){return (p.n||"").trim()||(p.ref||"").trim()||p.x!=null});if(!D.pts.length&&!D.img&&!(D.obs||"").trim()){BV.edit=false;BV.draft=null;drawBanc();return}
-  var i=BSOL.indexOf(sol);if(i>-1)BSOL[i]=D;else BSOL.push(D);saveBS();BV.edit=false;BV.draft=null;drawBanc();document.getElementById("banc").scrollTop=0};
- cn.onclick=function(){BV.edit=false;BV.draft=null;if(!sol)BV.view="models";drawBanc()};
+ v.appendChild(mk("div","secl","INFORMAÇÕES DO ROTEIRO"));var ob=mk("textarea","fld");ob.rows=3;ob.placeholder="Ex.: BB 1. Encostar a pinça no pino 1 do J7700 e no GND.";ob.value=D.obs||"";ob.oninput=function(){D.obs=ob.value;bc()};v.appendChild(ob);
+ v.appendChild(mk("div","secl","LINK DO BOARDVIEW (OPCIONAL)"));var lk=mk("input","fld");lk.type="url";lk.placeholder="https://…";lk.value=D.link||"";lk.oninput=function(){D.link=lk.value.trim();bc()};v.appendChild(lk);
+ var ac2=mk("div","acts");ac2.style.marginTop="14px";var sv2=mk("button","btn pri","Concluir"),cn=mk("button","btn","Desfazer alterações");
+ sv2.onclick=function(){D.pts=D.pts.filter(function(p){return (p.n||"").trim()||(p.ref||"").trim()||p.x!=null});if(!D.pts.length)D.pts=[{n:"",ref:""}];commit();var had=real();BV.edit=false;BV.draft=null;if(!had)BV.view="models";drawBanc();document.getElementById("banc").scrollTop=0};
+ cn.onclick=function(){clearTimeout(BV.t);var o=BV.orig;BSOL=BSOL.filter(function(x){return x.id!==D.id});if(o)BSOL.push(o);saveBS();BV.edit=false;BV.draft=null;if(!o)BV.view="models";drawBanc()};
  ac2.appendChild(sv2);ac2.appendChild(cn);v.appendChild(ac2)}
 function drawBManage(v){v.appendChild(bhead("Atalhos de bancada","Renomeie, crie ou apague atalhos.",function(){tab(1)}));
  baList().forEach(function(a){var g=mk("div","ped");var ic=mk("input","fld");ic.value=a.ico||"";ic.placeholder="Ícone";ic.style.maxWidth="70px";var t=mk("input","fld");t.value=a.t;t.placeholder="Nome";var d=mk("input","fld");d.value=a.d||"";d.placeholder="Descrição";d.style.gridColumn="1/3";
@@ -674,12 +677,12 @@ function cinit(){var to=setTimeout(function(){CTIMEOUT=true;CWAIT=false;cmark()}
  claude.use("assets").then(function(a){CASSETS=a},function(){})}
 function cflushAll(){if(!CROOT)return;Object.keys(LISTS).forEach(function(k){var L=LISTS[k];if(L.timer&&L.last!==null){clearTimeout(L.timer);L.timer=0;cflush(k)}});if(CFG.timer){clearTimeout(CFG.timer);CFG.timer=0;var b={w:WARR,on:WON,a:ADJ},j=cj(b);if(j!==CFG.last){CFG.last=j;PEND++;CROOT.set(b).then(cok,function(e){CFG.last="";cfail(e)})}}}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")cflushAll()});window.addEventListener("pagehide",cflushAll);
-var _tab=tab;tab=function(n){CUR=n;_tab(n)};
+var _tab=tab;tab=function(n){if(BV&&BV.edit&&BV.draft&&n!==6){clearTimeout(BV.t);var D=BV.draft;if(D.img||(D.obs||"").trim()||D.pts.some(function(p){return (p.ref||"").trim()||p.x!=null})){var i=-1;BSOL.forEach(function(x,j){if(x.id===D.id)i=j});if(i>-1)BSOL[i]=D;else BSOL.push(D);saveBS()}BV.edit=false;BV.draft=null}CUR=n;_tab(n)};
 setInterval(function(){if(CROOT&&cready()&&PEND===0)cmark()},30000);
 load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221014140 -->
+<!-- versao 20261221015636 -->
 </body>
 </html>
