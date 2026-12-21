@@ -108,6 +108,14 @@ main{overflow-y:auto}
 .xc b{display:block;font-size:16px}
 .xc small{color:var(--mute);font-size:13px}
 .grp .chips{padding:6px 0}
+.disc{display:flex;gap:8px;align-items:center;margin-top:10px}
+.disc label{font-size:14px;color:var(--mute);font-weight:600}
+.disc input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px inherit;font-family:inherit}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.seg button{padding:10px 14px;border:0;background:var(--card);color:var(--ink);font:700 15px inherit;font-family:inherit}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--accink)}
+.q .sub{margin-top:6px}.q .dsc span:last-child{color:var(--ok);font-weight:700}
+.q .sub+.tot,.q .dsc+.tot{margin-top:4px}
 .saved{margin-left:auto;font-size:12px;font-weight:700;color:var(--ok)}
 </style>
 </head>
@@ -175,7 +183,7 @@ var q=parse(txt);
 if(!q.items.length){bub("Não achei o serviço. Diga, por exemplo: “bateria iPhone 11 pro João” ou “troca de tela A54”.","bot");return}
 var miss=q.items.filter(function(i){return i.missing});if(miss.length===q.items.length){missCard(q,miss);return}
 var card=document.createElement("div");card.className="q";
-var wa="";var grand=0,complete=true,head=[];
+var wa="";var grand=0,complete=true,head=[],costSum=0,costAll=true;
 var multi=q.items.length>1;
 q.items.forEach(function(it,ix){
  var D=DEF[it.id]||{nome:it.nome,v:{}};
@@ -196,18 +204,37 @@ q.items.forEach(function(it,ix){
   else{s1.textContent=lab?lab.slice(0,-2):"Valor";s2.textContent=R(tot);wa+=lab+"*"+R(tot)+"*\n"}
   l.appendChild(s1);l.appendChild(s2);sec.appendChild(l);
   var sn=document.createElement("div");sn.className="ln priv";sn.textContent="Só você vê: peça "+R(peca)+" + M.O. "+R(m)+(qtd!==undefined?" · "+(qtd>0?"estoque "+qtd:"sem estoque"):"")+(a[3]?" · lucro "+R(tot-a[3]):"");sec.appendChild(sn)
-  if(it.chosen&&!need)grand+=tot; else if(!it.chosen)complete=false;
+  if(it.chosen&&!need){grand+=tot;if(a[3])costSum+=a[3];else costAll=false} else if(!it.chosen)complete=false;
  });
  card.appendChild(sec)});
-if(complete&&grand>0){var tt=document.createElement("div");tt.className="tot";tt.innerHTML="<span>Total</span><span></span>";tt.lastChild.textContent=R(grand);card.appendChild(tt);wa+="\n*Total: "+R(grand)+"*"}
+var ok=complete&&grand>0,head=(q.cl?"Cliente: "+q.cl+"\n":""),disc={v:0,pct:false},entry=null,msg="";
+function dval(){if(!(disc.v>0))return 0;return disc.pct?Math.round(grand*Math.min(disc.v,100))/100:Math.min(disc.v,grand)}
+function mkMsg(){var d=dval(),body=wa;if(ok)body+=d>0?"\nSubtotal: "+R2(grand)+"\nDesconto"+(disc.pct?" ("+String(disc.v).replace(".",",")+"%)":"")+": - "+R2(d)+"\n*Total: "+R2(grand-d)+"*":"\n*Total: "+R2(grand)+"*";return (head?head+"\n":"")+body+(FOOT?"\n"+FOOT:"")+(WON&&WARR?"\n\n*Garantia*\n"+WARR:"")}
+var rSub,rDesc,rTot,rLuc;
+function row(lbl,cls){var r=document.createElement("div");r.className=cls;var x=document.createElement("span");x.textContent=lbl;var y=document.createElement("span");r.appendChild(x);r.appendChild(y);card.appendChild(r);return r}
+if(ok){rSub=row("Subtotal","ln sub");rDesc=row("Desconto","ln sub dsc");rTot=row("Total","tot");
+ var dw=document.createElement("div");dw.className="disc";var dl=document.createElement("label");dl.textContent="Desconto";
+ var di=document.createElement("input");di.type="text";di.inputMode="decimal";di.placeholder="0";di.setAttribute("aria-label","Valor do desconto");
+ var sg=document.createElement("div");sg.className="seg";var bR=document.createElement("button"),bP=document.createElement("button");bR.textContent="R$";bP.textContent="%";bR.type=bP.type="button";
+ function setMode(p){disc.pct=p;bR.setAttribute("aria-pressed",String(!p));bP.setAttribute("aria-pressed",String(p));upd()}
+ bR.onclick=function(){setMode(false)};bP.onclick=function(){setMode(true)};
+ di.oninput=function(){var v=parseFloat(String(di.value).replace(/[^\d,.]/g,"").replace(",","."));disc.v=isNaN(v)?0:Math.max(0,v);upd()};
+ sg.appendChild(bR);sg.appendChild(bP);dw.appendChild(dl);dw.appendChild(di);dw.appendChild(sg);card.appendChild(dw);
+ rLuc=document.createElement("div");rLuc.className="ln priv";card.appendChild(rLuc);
+ bR.setAttribute("aria-pressed","true");bP.setAttribute("aria-pressed","false")}
 else{var n=document.createElement("div");n.className="ln";n.style.marginTop="8px";n.textContent="Escolha a opção (ex.: “OEM”) ou informe a peça para fechar o total.";card.appendChild(n)}
-var head=(q.cl?"Cliente: "+q.cl+"\n":"");
-var msg=(head?head+"\n":"")+wa+(FOOT?"\n"+FOOT:"")+(WON&&WARR?"\n\n*Garantia*\n"+WARR:"");if(complete&&grand>0)logH(txt,msg);
 var ac=document.createElement("div");ac.className="acts";
-var a=document.createElement("a");a.className="pri";a.target="_blank";a.rel="noopener";a.href="https://wa.me/?text="+encodeURIComponent(msg);a.textContent="Enviar no WhatsApp";
+var a=document.createElement("a");a.className="pri";a.target="_blank";a.rel="noopener";a.textContent="Enviar no WhatsApp";
 var c=document.createElement("button");c.className="btn";c.textContent="Copiar";
 c.onclick=function(){copy(msg,c)};
+var hT=0;
+function upd(){var d=dval();msg=mkMsg();a.href="https://wa.me/?text="+encodeURIComponent(msg);
+ if(ok){rSub.style.display=rDesc.style.display=d>0?"":"none";rSub.lastChild.textContent=R2(grand);rDesc.lastChild.textContent="- "+R2(d);rDesc.firstChild.textContent="Desconto"+(disc.pct&&disc.v?" ("+String(disc.v).replace(".",",")+"%)":"");rTot.lastChild.textContent=R2(grand-d);
+  rLuc.textContent=costAll?"Só você vê: lucro "+(d>0?"com desconto ":"")+R2(grand-d-costSum)+((grand-d-costSum)<0?" (prejuízo)":""):"";rLuc.style.display=costAll?"":"none";
+  if(entry){entry.m=msg;entry.total=grand-d;clearTimeout(hT);hT=setTimeout(function(){saveH();drawHist()},600)}}}
+upd();if(ok){logH(txt,msg);entry=H[0];entry.total=grand}
 ac.appendChild(a);ac.appendChild(c);card.appendChild(ac);chat.appendChild(card);chat.scrollTop=chat.scrollHeight}
+function R2(n){n=Math.round(n*100)/100;return n%1===0?R(n):"R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function copy(t,b){var done=function(){var o=b.textContent;b.textContent="Copiado";setTimeout(function(){b.textContent=o},1500)};
 try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
 function fb(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(x)}}
@@ -472,6 +499,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221011511 -->
+<!-- versao 20261221012202 -->
 </body>
 </html>
