@@ -275,6 +275,7 @@ header .saved{font-size:11px;text-align:right;line-height:1.2}
 .tfull .tfx{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);opacity:.8;z-index:3;padding:10px 18px;border-radius:12px;border:0;background:rgba(255,255,255,.85);color:#111;font-weight:700;font-size:15px}
 .tfull .tgridc{display:grid;position:absolute;inset:0}.tfull .tgridc div{border:1px solid #333;background:#111}.tfull .tgridc div.on{background:#1f8a5b}
 .tfull.multi{background:#111}.tfull .dot{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(91,75,245,.6);border:3px solid #fff;pointer-events:none}.tfull .tmc{position:absolute;top:40%;width:100%;text-align:center;color:#fff;font-size:22px;font-weight:700}
+#tester details.tdet{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}#tester details.tdet summary{font-weight:600;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2653,7 +2654,7 @@ var TDEF=[
  {k:"faceid",g:"Sensores",t:"Face ID / Touch ID",d:"Toque no botão abaixo: o app chama o Face ID de verdade. Confira também em Ajustes › Face ID e Código se dá para configurar um rosto (se aparecer “Face ID indisponível”, é defeito)."},
  {k:"wifi",g:"Conexões",t:"Wi-Fi e internet",a:1,d:"Conectado no Wi-Fi, toque em Iniciar. O app mede a velocidade de download."},
  {k:"dados",g:"Conexões",t:"Dados móveis (4G/5G)",a:1,d:"Desligue o Wi-Fi, deixe só os dados móveis e toque em Iniciar."},
- {k:"chip",g:"Conexões",t:"Chip, sinal e IMEI",d:"Com chip: aparecem as barras de sinal e o nome da operadora? Copie o *#06#, cole no Telefone e digite abaixo o IMEI e o EID que aparecerem: o app confere se são válidos."},
+ {k:"chip",g:"Conexões",t:"Chip, sinal e IMEI",d:"Com chip: aparecem as barras de sinal e o nome da operadora? Toque em Discar *#06#: a tela com IMEI e EID tem que abrir. Depois faça ou receba uma ligação."},
  {k:"bt",g:"Conexões",t:"Bluetooth e NFC",d:"Ligue o Bluetooth e conecte um fone ou caixa. Se tiver Apple Pay, aproxime de uma maquininha para testar o NFC."},
  {k:"botoes",g:"Botões",t:"Botões físicos",d:"Teste volume +, volume −, botão lateral (liga/bloqueia) e a chave de silencioso ou botão de Ação. Nos modelos novos, teste também o Controle da Câmera."},
  {k:"vibra",g:"Botões",t:"Vibração (motor Taptic)",d:"Mude a chave de silencioso ou use o botão de Ação: o aparelho tem que vibrar. Em Ajustes › Sons e Tato, toque em um toque para sentir."},
@@ -2720,24 +2721,27 @@ var TRUN={
   var lb=mk("label",0,"Número para ligar"),x=mk("input","fld");x.type="tel";x.inputMode="tel";x.placeholder="Ex.: o celular da loja";try{x.value=localStorage.getItem("pc_tel_teste")||""}catch(e){}lb.appendChild(x);c.appendChild(lb);
   var call=mk("a","btn pri","📞 Fazer ligação de teste");function upd(){var d=(x.value||"").replace(/[^\d+]/g,"");call.href=d?"tel:"+d:"#";call.style.opacity=d?"":".5";try{localStorage.setItem("pc_tel_teste",x.value)}catch(e){}}x.oninput=upd;upd();call.onclick=function(ev){if(!(x.value||"").replace(/\D/g,"")){ev.preventDefault();x.focus()}};c.appendChild(call);
   c.appendChild(mk("p","hint","Durante a ligação: 1) ouça e fale pelo auricular de cima; 2) encoste o rosto ou cubra a parte de cima da tela com a mão: a tela tem que apagar e acender ao tirar; 3) quem atender deve ouvir sua voz. Volte aqui e marque o resultado."));a.appendChild(c)},
- chip:function(a,S,R){var it=tItem("chip");var cp=mk("button","btn pri","📋 Copiar *#06#");a.appendChild(cp);
-  a.appendChild(mk("p","hint","Abra o app Telefone › Teclado, toque e segure no campo do número e escolha Colar. A tela com IMEI e EID abre na hora. Também aparece em Ajustes › Geral › Sobre."));
-  cp.onclick=function(){copy("*#06#",cp);toast("Código copiado. Abra o Telefone › Teclado e cole.",4000)};
-  function f(l,ph){var lb=mk("label",0,l),x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder=ph;lb.appendChild(x);a.appendChild(lb);return x}
+ chip:function(a,S,R){var it=tItem("chip");
+  var dl=mk("a","btn pri","📞 Discar *#06#");dl.href="tel:*%2306%23";a.appendChild(dl);
+  var ask=mk("div","cbox");ask.style.display="none";ask.appendChild(mk("b",0,"Abriu a tela com o IMEI e o EID?"));var r2=mk("div","two");r2.style.marginTop="8px";var sim=mk("button","btn pri","✅ Sim, apareceu"),nao=mk("button","btn","Não abriu");r2.appendChild(sim);r2.appendChild(nao);ask.appendChild(r2);a.appendChild(ask);
+  var help=mk("p","hint","Se o iPhone não discar sozinho (ele costuma bloquear códigos com * e #), o código já fica copiado: abra Telefone › Teclado, toque e segure no campo e escolha Colar.");help.style.display="none";a.appendChild(help);
+  dl.onclick=function(){try{navigator.clipboard.writeText("*#06#").catch(function(){})}catch(e){}setTimeout(function(){ask.style.display="block"},600)};
+  sim.onclick=function(){R("ok","*#06# mostrou IMEI/EID");ask.style.display="none";help.style.display="none"};
+  nao.onclick=function(){help.style.display="block";S("O iPhone bloqueou a discagem automática. Cole o código no Telefone (já está copiado) e depois toque em Sim.")};
+  var det=mk("details","tdet"),sm=mk("summary",0,"Conferir os números (opcional)");det.appendChild(sm);a.appendChild(det);
+  function f(l,ph){var lb=mk("label",0,l),x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder=ph;lb.appendChild(x);det.appendChild(lb);return x}
   var i1=f("IMEI (ou IMEI 1)","15 números"),i2=f("IMEI 2 (se tiver)","15 números"),ie=f("EID (modelos com eSIM)","32 números, começa com 89");
-  var res=mk("div","cbox");res.style.marginTop="8px";a.appendChild(res);
-  var old={};try{old=JSON.parse(it.val2||"{}")}catch(e){}i1.value=old.i1||TST.imei||"";i2.value=old.i2||"";ie.value=old.e||"";
+  var res=mk("div","cbox");res.style.marginTop="8px";det.appendChild(res);
+  var old={};try{old=JSON.parse(it.val2||"{}")}catch(e){}i1.value=old.i1||"";i2.value=old.i2||"";ie.value=old.e||"";
   function eidOk(d){if(!/^89\d{30}$/.test(d))return false;try{return BigInt(d)%97n===1n}catch(e){return true}}
-  function chk(){var d1=i1.value.replace(/\D/g,""),d2=i2.value.replace(/\D/g,""),de=ie.value.replace(/\D/g,""),L=[];res.innerHTML="";
-   function ln(t,ok){var r=mk("div","ln");r.appendChild(mk("span",0,t));r.appendChild(mk("b",0,ok===true?"✅ válido":ok===false?"❌ inválido":"—"));if(ok===false)r.lastChild.style.color="#e5484d";res.appendChild(r)}
-   var o1=d1?luhnOk(d1):null,o2=d2?luhnOk(d2):null,oe=de?eidOk(de):null;ln("IMEI 1"+(d1?" ("+d1.length+" dígitos)":""),o1);ln("IMEI 2",o2);ln("EID"+(de?" ("+de.length+" dígitos)":""),oe);
-   if(o1&&TST.imei&&TST.imei.replace(/\D/g,"")!==d1&&TST.imei.replace(/\D/g,"")!==d2)res.appendChild(mk("p","gerr","Atenção: este IMEI é diferente do informado no começo do teste ("+TST.imei+")."));
-   if(o1&&!TST.imei)TST.imei=d1;
-   it.val2=JSON.stringify({i1:d1,i2:d2,e:de});
-   if(o1&&o2!==false&&oe!==false){it.val="IMEI "+d1+(d2?" / "+d2:"")+(de?" · EID ok":"");S("✓ IMEI"+(de?" e EID":"")+" válido"+(de?"s":"")+". Confira também o sinal e faça uma ligação.",true)}
-   else if(o1===false||o2===false||oe===false)S("Número inválido: confira a digitação. Se o *#06# mostrar IMEI vazio, zerado ou diferente da caixa, é problema de placa.",false);else S("")}
-  [i1,i2,ie].forEach(function(x){x.oninput=chk});chk();
-  var an=mk("button","btn","🔎 Consultar este IMEI na Anatel");an.onclick=function(){var d=i1.value.replace(/\D/g,"");if(!luhnOk(d)){i1.focus();return}try{navigator.clipboard.writeText(d).catch(function(){})}catch(e){}window.open(ANATEL_URL,"_blank","noopener")};a.appendChild(an)},
+  function chk(){var d1=i1.value.replace(/\D/g,""),d2=i2.value.replace(/\D/g,""),de=ie.value.replace(/\D/g,"");res.innerHTML="";
+   function ln(t,ok){var r=mk("div","ln");r.appendChild(mk("span",0,t));r.appendChild(mk("b",0,ok===true?"✅ válido":ok===false?"❌ inválido":"—"));res.appendChild(r)}
+   var o1=d1?luhnOk(d1):null,o2=d2?luhnOk(d2):null,oe=de?eidOk(de):null;ln("IMEI 1",o1);ln("IMEI 2",o2);ln("EID",oe);
+   if(o1&&TST.imei&&TST.imei.replace(/\D/g,"")!==d1&&TST.imei.replace(/\D/g,"")!==d2)res.appendChild(mk("p","gerr","Atenção: diferente do IMEI informado no começo ("+TST.imei+")."));
+   if(o1&&!TST.imei)TST.imei=d1;it.val2=JSON.stringify({i1:d1,i2:d2,e:de});
+   if(o1&&o2!==false&&oe!==false)R("ok","IMEI "+d1+(d2?" / "+d2:"")+(de?" · EID ok":""));else if(o1===false||o2===false||oe===false)S("Número inválido: confira a digitação. IMEI vazio, zerado ou diferente da caixa indica problema de placa.",false)}
+  [i1,i2,ie].forEach(function(x){x.oninput=chk});if(old.i1)chk();
+  var an=mk("button","btn","🔎 Consultar este IMEI na Anatel");an.onclick=function(){var d=i1.value.replace(/\D/g,"")||(TST.imei||"").replace(/\D/g,"");if(!luhnOk(d)){det.open=true;i1.focus();return}try{navigator.clipboard.writeText(d).catch(function(){})}catch(e){}window.open(ANATEL_URL,"_blank","noopener")};det.appendChild(an)},
  camtras:function(a,S,R){tCam(a,S,R,"environment")},
  camfront:function(a,S,R){tCam(a,S,R,"user")},
  flash:function(a,S,R){var b=mk("button","btn","Tentar acender pelo app");a.appendChild(b);b.onclick=function(){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){TSTREAMS.push(s);var tr=s.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(!cap.torch){S("O iOS não deixa o app acender a lanterna. Teste pela Central de Controle.");tr.stop();return}var on=false;b.textContent="Ligar / desligar lanterna";b.onclick=function(){on=!on;tr.applyConstraints({advanced:[{torch:on}]}).then(function(){if(on)R("ok","acendeu pelo app")},function(){S("Não consegui controlar a lanterna. Teste pela Central de Controle.")})};b.onclick()},function(){S("Sem permissão para a câmera.",false)})}},
@@ -3036,6 +3040,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221073531 -->
+<!-- versao 20261221073830 -->
 </body>
 </html>
