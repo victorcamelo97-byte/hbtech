@@ -248,6 +248,10 @@ h1.brand{margin:0;line-height:0;flex:none}h1.brand img{height:40px;width:auto;bo
 header .saved{font-size:11px;text-align:right;line-height:1.2}
 #ferr .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#ferr .sgrid .btn{margin:0;padding:12px 8px;font-size:14px}
 #ferr .chips button{white-space:nowrap}
+#ferr a.offer{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px;color:var(--ink);text-decoration:none}
+#ferr a.offer img,#ferr a.offer .noimg{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none;display:grid;place-items:center;font-size:26px}
+#ferr .otx{flex:1;min-width:0}#ferr .ottl{font-size:14px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ferr .oprc{display:flex;gap:8px;align-items:baseline;margin-top:4px;flex-wrap:wrap}#ferr .oprc b{font-size:17px;color:var(--acc)}#ferr .oprc s{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -2550,7 +2554,7 @@ function drawDolar(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.set
  if(SBC&&CROOT)rpc("tem_segredo",{p_nome:"awesomeapi"}).then(function(k){DOL.key=!!k;paint()},function(){});
  paint();dolFetch(true).then(paint);clearInterval(DOL.tm);DOL.tm=setInterval(function(){if(FT!=="dolar"||CUR!==9||document.visibilityState!=="visible"){if(FT!=="dolar")clearInterval(DOL.tm);return}if(!DOL.key&&Date.now()-DOL.t<55000)return;dolFetch(true).then(paint)},30000)}
 /* buscador de preços */
-var PRC=[],BQ="";try{PRC=JSON.parse(localStorage.getItem("pc_precos")||"[]")||[]}catch(e){}
+var PRC=[],BQ="",BRES=null;try{PRC=JSON.parse(localStorage.getItem("pc_precos")||"[]")||[]}catch(e){}
 function savePrc(){if(PRC.length>500)PRC.length=500;try{localStorage.setItem("pc_precos",JSON.stringify(PRC))}catch(e){}csync("precos")}
 var SITES=[["Mercado Livre",function(q){return "https://lista.mercadolivre.com.br/"+encodeURIComponent(q.trim().replace(/\s+/g,"-"))+"_OrderId_PRICE_NoIndex_True"}],
  ["Google Shopping",function(q){return "https://www.google.com/search?tbm=shop&tbs=p_ord:p&q="+encodeURIComponent(q)}],
@@ -2565,8 +2569,25 @@ var SITES=[["Mercado Livre",function(q){return "https://lista.mercadolivre.com.b
 function drawBusca(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Buscador de preços");h.appendChild(mk("small",0,"A busca abre já ordenada pelo menor preço, quando o site permite"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var x=mk("input","fld");x.placeholder="Ex.: tela iPhone 13 OLED, iPhone 14 128GB";x.value=BQ;x.style.fontSize="17px";x.style.letterSpacing="0";x.enterKeyHint="search";v.appendChild(x);
  var sg=mk("div","chips");sg.style.padding="8px 0";var seen={};APAR.concat([]).slice(0,40).forEach(function(a){var t=a.modelo+" "+a.mem;if(seen[t])return;seen[t]=1;if(Object.keys(seen).length>8)return;var b=mk("button",0,t);b.onclick=function(){x.value=t;BQ=t;fill()};sg.appendChild(b)});if(sg.children.length)v.appendChild(sg);
+ var ab=mk("button","btn pri","🔎 Buscar preços em todas as lojas");v.appendChild(ab);var ast=mk("p","hint");v.appendChild(ast);var aout=mk("div");v.appendChild(aout);
+ ab.onclick=function(){autoBusca(x.value.trim(),false)};
+ function autoBusca(q,fresh){if(q.length<2){x.focus();return}BQ=q;ab.disabled=true;ab.textContent="Buscando…";ast.textContent="";aout.innerHTML="";
+  SBC.functions.invoke("precos",{body:{q:q,fresh:!!fresh}}).then(function(r){ab.disabled=false;ab.textContent="🔎 Buscar preços em todas as lojas";var d=r.data||{};
+   if(r.error||d.error){var m=(d&&d.error)||"";ast.textContent=m==="sem_chave"?(ISA?"Falta ligar a chave do SerpApi (no fim desta tela).":"A busca automática ainda não foi ligada pelo admin."):"Não deu certo agora. Tente de novo em instantes ou use os botões das lojas abaixo.";return}
+   BRES=d;showRes(d)},function(){ab.disabled=false;ab.textContent="🔎 Buscar preços em todas as lojas";ast.textContent="Sem conexão. Use os botões das lojas abaixo."})}
+ function showRes(d){aout.innerHTML="";var L=d.itens||[];var when=new Date(d.at||Date.now()).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  ast.textContent=(L.length?L.length+" ofertas":"Nenhuma oferta encontrada")+" · "+(d.cache?"busca de "+when+" (salva para economizar)":"atualizada agora")+(d.usadas!=null?" · "+d.usadas+" de 250 buscas usadas no mês":"");
+  if(d.cache){var nv=mk("button","lnk","Buscar de novo agora (gasta 1 busca)");nv.onclick=function(){autoBusca(d.q,true)};aout.appendChild(nv)}
+  if(!L.length)return;var ps=L.map(function(i){return i.preco}),mn=ps[0],md=ps[Math.floor(ps.length/2)];
+  var sm=mk("div","cbox");var r1=mk("div","dgrid");[["Menor preço",R2(mn)+" · "+L[0].loja],["Preço do meio",R2(md)]].forEach(function(z){var dd=mk("div");dd.appendChild(mk("small",0,z[0]));dd.appendChild(mk("b",0,z[1]));r1.appendChild(dd)});sm.appendChild(r1);aout.appendChild(sm);
+  L.forEach(function(i,ix){var a=mk("a","offer");if(/^https:\/\//.test(i.link)){a.href=i.link;a.target="_blank";a.rel="noopener"}
+   if(i.img&&/^https:\/\//.test(i.img)){var im=mk("img");im.src=i.img;im.alt="";im.loading="lazy";a.appendChild(im)}else a.appendChild(mk("div","noimg","🛒"));
+   var t=mk("div","otx");t.appendChild(mk("div","ottl",i.titulo));t.appendChild(mk("div","hint",[i.loja,i.cond,i.entrega].filter(Boolean).join(" · ")));var pr=mk("div","oprc");pr.appendChild(mk("b",0,R2(i.preco)));if(i.antes&&i.antes>i.preco){var o=mk("s",0,R2(i.antes));pr.appendChild(o)}if(ix===0)pr.appendChild(mk("span","tag ok","Menor"));t.appendChild(pr);a.appendChild(t);aout.appendChild(a)});
+  aout.appendChild(mk("p","hint","Toque numa oferta para abrir o anúncio. Preços do Google Shopping; confira frete e condições na loja antes de comprar."))}
+ if(BRES&&nm(BRES.q)===nm(BQ))showRes(BRES);
+ v.appendChild(mk("div","secl","OU ABRA A BUSCA EM CADA LOJA"));
  var g=mk("div","sgrid");v.appendChild(g);
- v.appendChild(mk("p","hint","Toque em cada site para ver os resultados. Achou um bom preço? Anote abaixo para comparar com a equipe."));
+ v.appendChild(mk("p","hint","Achou um bom preço? Anote abaixo para comparar com a equipe."));
  var c=mk("div","cbox");c.appendChild(mk("h3",0,"Anotar preço encontrado"));var r1=mk("div","two"),ls=mk("label",0,"Site"),ss=mk("select","fld");SITES.map(function(z){return z[0]}).concat(["Fornecedor","Loja física","Outro"]).forEach(function(n){var o=mk("option",0,n);o.value=n;ss.appendChild(o)});ls.appendChild(ss);var lp=mk("label",0,"Preço (R$)"),ip=mk("input","fld");ip.inputMode="decimal";lp.appendChild(ip);r1.appendChild(ls);r1.appendChild(lp);c.appendChild(r1);
  var lc=mk("label",0,"Condições (à vista, parcelas, frete, prazo)"),ic=mk("input","fld");ic.placeholder="Ex.: Pix, frete grátis, chega em 2 dias";lc.appendChild(ic);c.appendChild(lc);var ll=mk("label",0,"Link (opcional)"),il=mk("input","fld");il.type="url";il.placeholder="Cole o link do anúncio";ll.appendChild(il);c.appendChild(ll);
  [ss,ip,ic,il].forEach(function(z){z.style.fontSize="16px";z.style.letterSpacing="0"});
@@ -2577,6 +2598,10 @@ function drawBusca(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.set
   res.appendChild(mk("div","secl","PREÇOS ANOTADOS PARA ESTE PRODUTO ("+L.length+")"));if(!L.length){res.appendChild(mk("p","hint","Nenhum ainda."));return}
   L.forEach(function(r,i){var cb=mk("div","cbox"),row=mk("div","ihist"),a=mk("div");a.appendChild(mk("b",0,r.site));a.appendChild(mk("div","hint",[r.cond,new Date(r.t).toLocaleDateString("pt-BR"),r.por].filter(Boolean).join(" · ")));row.appendChild(a);var pr=mk("b",0,R2(r.v));pr.style.fontSize="17px";if(i===0)pr.style.color="var(--ok)";row.appendChild(pr);cb.appendChild(row);if(i===0)cb.appendChild(mk("span","tag ok","Menor preço"));if(r.link&&/^https:\/\//.test(r.link)){var lk=mk("a","lnk","Abrir anúncio");lk.href=r.link;lk.target="_blank";lk.rel="noopener";cb.appendChild(lk)}res.appendChild(cb)})}
  x.oninput=function(){BQ=x.value;fill()};x.onkeydown=function(ev){if(ev.key==="Enter")x.blur()};
+ if(ISA){var kc=mk("div","cbox");kc.appendChild(mk("h3",0,"Chave do SerpApi (busca automática)"));var kst=mk("p","hint","Verificando…");kc.appendChild(kst);var ki=mk("input","fld");ki.type="password";ki.autocomplete="off";ki.placeholder="Cole a chave aqui";ki.style.fontSize="16px";ki.style.letterSpacing="0";kc.appendChild(ki);var kr=mk("div","two");kr.style.marginTop="8px";var ks=mk("button","btn pri","Salvar chave"),kx=mk("button","btn","Remover chave");kr.appendChild(ks);kr.appendChild(kx);kc.appendChild(kr);
+  function kinfo(){SBC.functions.invoke("precos",{body:{info:1}}).then(function(r){var d=r.data||{};kst.textContent=d.chave?"✓ Chave ligada · "+(d.usadas||0)+" de 250 buscas usadas este mês (plano grátis).":"Nenhuma chave. Crie a conta grátis em serpapi.com, copie a API Key e cole aqui."},function(){kst.textContent="Não consegui verificar agora."})}
+  ks.onclick=function(){var k=ki.value.trim();if(!k){ki.focus();return}ks.disabled=true;rpc("set_segredo",{p_nome:"serpapi",p_valor:k}).then(function(){ki.value="";ks.disabled=false;toast("Chave salva.");kinfo()},function(e){ks.disabled=false;kst.textContent="Não deu certo: "+e.message})};
+  kx.onclick=function(){rpc("set_segredo",{p_nome:"serpapi",p_valor:""}).then(function(){toast("Chave removida.");kinfo()})};kinfo();setTimeout(function(){v.appendChild(kc)},0)}
  sv.onclick=function(){var q=x.value.trim(),val=num(ip.value);if(!q){er.textContent="Digite o produto lá em cima.";x.focus();return}if(!(val>0)){er.textContent="Digite o preço.";ip.focus();return}er.textContent="";
   PRC.unshift({id:"pr"+Date.now()+"-"+Math.floor(Math.random()*1e4),t:Date.now(),q:q,site:ss.value,v:val,cond:ic.value.trim(),link:il.value.trim(),por:ME?(ME.nome||ME.email):""});savePrc();ip.value="";ic.value="";il.value="";toast("Preço anotado.");list()};
  fill()}
@@ -2819,6 +2844,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221065023 -->
+<!-- versao 20261221065516 -->
 </body>
 </html>
