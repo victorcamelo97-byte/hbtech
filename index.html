@@ -2931,7 +2931,8 @@ function cflush(k){var L=LISTS[k],seen={},issued=0;
  L.get().forEach(function(e){var id=iid(e);seen[id]=1;if(cj(cbody(k,e))!==L.last[id]){issued++;cwrite(k,id,e)}});
  Object.keys(L.last).forEach(function(id){if(!seen[id]&&!L.pend[id]){issued++;delete L.last[id];L.pend[id]={del:1};PEND++;cmark();CROOT.collection(k).doc(id).delete().then(function(){delete L.pend[id];cok();dcheck(k)},function(err){delete L.pend[id];cfail(err)})}});
  if(!issued)dcheck(k)}
-function prep(k,e){if(k==="bsol"){var L0=imgsOf(e);if(!CASSETS||!L0.some(function(u){return String(u).indexOf("data:")===0}))return Promise.resolve();return Promise.all(L0.map(function(u,i){if(!(String(u).indexOf("data:")===0))return null;var bb=atob(u.split(",")[1]),aa=new Uint8Array(bb.length);for(var q=0;q<bb.length;q++)aa[q]=bb.charCodeAt(q);return CASSETS.upload(new Blob([aa],{type:"image/jpeg"})).then(function(r){if(r&&r.url)L0[i]=r.url},function(){})})).then(saveBSlocal)}
+var PFAIL=0,PRETRY=0;
+function prep(k,e){if(k==="bsol"){var L0=imgsOf(e);if(!CASSETS||!L0.some(function(u){return String(u).indexOf("data:")===0}))return Promise.resolve();return Promise.all(L0.map(function(u,i){if(!(String(u).indexOf("data:")===0))return null;var bb=atob(u.split(",")[1]),aa=new Uint8Array(bb.length);for(var q=0;q<bb.length;q++)aa[q]=bb.charCodeAt(q);return CASSETS.upload(new Blob([aa],{type:"image/jpeg"})).then(function(r){if(r&&r.url)L0[i]=r.url},function(){PFAIL++})})).then(function(){saveBSlocal();if(PFAIL){PFAIL=0;toast("⚠ Uma foto da bancada não subiu para a nuvem. Ela continua guardada neste aparelho e vou tentar de novo.",6000);clearTimeout(PRETRY);PRETRY=setTimeout(saveBS,20000)}})}
  if(k!=="os"||!CASSETS||!e.fotos)return Promise.resolve();
  return Promise.all(e.fotos.map(function(u,i){if(String(u).indexOf("data:")!==0)return null;var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var x=0;x<b.length;x++)a[x]=b.charCodeAt(x);
   return CASSETS.upload(new Blob([a],{type:"image/jpeg"})).then(function(r){if(r&&r.url)e.fotos[i]=r.url},function(){})})).then(function(){try{localStorage.setItem("pc_os",JSON.stringify(O))}catch(x){}dbSet("os",O)})}
@@ -3160,6 +3161,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221083146 -->
+<!-- versao 20261221085407 -->
 </body>
 </html>
