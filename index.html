@@ -98,6 +98,9 @@ nav button{font-size:13px;padding:9px 2px}
 #sheet .it .nm{grid-column:1/4}#sheet .it .acts{grid-column:1/4;margin-top:0}
 #sheet .pg{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
 #sheet .sum .ln{font-size:14px}
+#sheet .ln,.exd .ln{display:flex;justify-content:space-between;gap:12px}
+#sheet .termo{white-space:pre-wrap;font-size:13px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:260px;overflow:auto;margin-top:8px}
+#sheet .done{text-align:center;padding:20px 0}#sheet .done .ok{font-size:44px}#sheet .done h2{margin:6px 0}#sheet .done .acts{justify-content:center;flex-direction:column;align-items:stretch}#sheet .done .acts a,#sheet .done .acts .btn{text-align:center;padding:14px;font-size:16px}
 #caixa label.btn{color:var(--ink);font-size:14px;font-weight:600;display:inline-block;margin:0}
 .sig{width:100%;height:160px;background:#fff;border-radius:12px;border:1px solid var(--line);touch-action:none;display:block}
 .emp img.prev{max-width:160px;max-height:90px;border-radius:8px;display:block;margin:6px 0;background:#fff}
@@ -1849,15 +1852,24 @@ function calc(v){var pc=0,cu=0,mo=0;(v.itens||[]).forEach(function(i){pc+=+i.pec
  return {pc:pc,cu:cu,mo:mo,bruto:br,desc:d,total:tot,lp:pc-dp-cu,lm:mo-dm,taxa:tx,lucro:pc-dp-cu+mo-dm-tx}}
 function saleFromOS(o){var it=[{nome:(o.servico||"Serviço")+(o.aparelho?" – "+o.aparelho:""),custo:0,peca:0,mo:+o.valor||0,sid:null}];
  var m=nm(o.aparelho||"");if(m){var sv0=nm(o.servico||""),st=sv0?S.filter(function(e){return nm(e.modelo)===m&&(sv0.indexOf(nm(e.nome||"x"))>-1||(SH[e.sid]&&sv0.indexOf(nm(SH[e.sid]))>-1))})[0]:null;if(st)it=[{nome:(st.nome||"Serviço")+" – "+o.aparelho+" ("+st.vari+")",custo:st.custo||0,peca:st.peca||0,mo:st.mo||0,sid:st.id}]}
- return {cliente:o.cliente||"",aparelho:o.aparelho||"",itens:it,desc:0,os:o.num,osid:o.id}}
+ return {cliente:o.cliente||"",tel:o.tel||"",aparelho:o.aparelho||"",itens:it,desc:0,os:o.num,osid:o.id}}
 var SD=null;
 function openSale(pre){var tot0=0;(pre.itens||[]).forEach(function(i){tot0+=(+i.peca||0)+(+i.mo||0)});tot0-=Math.min(+pre.desc||0,tot0);
- SD={id:"v"+Date.now()+"-"+Math.floor(Math.random()*1e4),t:Date.now(),cliente:pre.cliente||"",aparelho:pre.aparelho||"",itens:pre.itens&&pre.itens.length?pre.itens:[{nome:"",custo:0,peca:0,mo:0,sid:null}],desc:+pre.desc||0,pag:[{f:"Pix",v:Math.round(tot0*100)/100}],taxa:+emp().taxa||0,os:pre.os||null,osid:pre.osid||null,baixa:true};drawSheet();var sh=document.getElementById("sheet");sh.style.display="block";sh.scrollTop=0}
+ SD={id:"v"+Date.now()+"-"+Math.floor(Math.random()*1e4),t:Date.now(),cliente:pre.cliente||"",cpf:pre.cpf||"",tel:pre.tel||"",wd:WD,aparelho:pre.aparelho||"",itens:pre.itens&&pre.itens.length?pre.itens:[{nome:"",custo:0,peca:0,mo:0,sid:null}],desc:+pre.desc||0,pag:[{f:"Pix",v:Math.round(tot0*100)/100}],taxa:+emp().taxa||0,os:pre.os||null,osid:pre.osid||null,baixa:true};drawSheet();var sh=document.getElementById("sheet");sh.style.display="block";sh.scrollTop=0}
+function warrFullFor(d){var o=WD;WD=d||WD;var t=warrFull();WD=o;return t}
+function vendaMsg(v){var c=calc(v),E=emp(),m="*Recibo – "+(E.nome||"HBTECH")+"*\n"+(v.cliente?"Cliente: "+v.cliente+"\n":"")+(v.cpf?"CPF: "+v.cpf+"\n":"")+(v.aparelho?"Aparelho: "+v.aparelho+"\n":"")+"Data: "+new Date(v.t).toLocaleDateString("pt-BR")+"\n\n";(v.itens||[]).forEach(function(i){m+=(i.nome||"Serviço")+": "+R2((+i.peca||0)+(+i.mo||0))+"\n"});if(c.desc)m+="Desconto: - "+R2(c.desc)+"\n";m+="*Total pago: "+R2(c.total)+"*\n";(v.pag||[]).forEach(function(p){m+=p.f+": "+R2(p.v)+"\n"});return m+"\n*TERMO DE GARANTIA*\n"+warrFullFor(v.wd).replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")}
+function vendaLink(v){var d=String(v.tel||"").replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;return "https://wa.me/"+d+"?text="+encodeURIComponent(vendaMsg(v))}
+function drawDone(v){var sh=document.getElementById("sheet"),c=calc(v);sh.innerHTML="";sh.scrollTop=0;var w=mk("div","done");w.appendChild(mk("div","ok","✅"));w.appendChild(mk("h2",0,"Venda salva"));w.appendChild(mk("p","hint",(v.cliente||"Cliente")+(v.aparelho?" · "+v.aparelho:"")+" · "+R2(c.total)));
+ var ac=mk("div","acts"),pd=mk("button","btn pri","Enviar recibo + termo de garantia (PDF)");pd.onclick=function(){pdfRecibo(v,pd)};ac.appendChild(pd);
+ var wa=mk("a",0,v.tel?"Mensagem no WhatsApp do cliente":"Mensagem no WhatsApp");wa.target="_blank";wa.rel="noopener";wa.href=vendaLink(v);ac.appendChild(wa);
+ var ok=mk("button","btn","Concluir");ok.onclick=function(){closeSheet();tab(7)};ac.appendChild(ok);w.appendChild(ac);
+ w.appendChild(mk("p","hint","O PDF abre o compartilhar: escolha o WhatsApp e o cliente. A mensagem já abre na conversa"+(v.tel?" do número cadastrado":"")+" com o recibo e o termo em texto."));sh.appendChild(w)}
 function closeSheet(){document.getElementById("sheet").style.display="none";SD=null}
 function num(x){var v=parseFloat(String(x).replace(/[^\d,.-]/g,"").replace(",","."));return isNaN(v)?0:v}
 function drawSheet(){var sh=document.getElementById("sheet");sh.innerHTML="";var D=SD;
  var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Fechar");bk.onclick=closeSheet;var h=mk("h2",0,"Lançar venda");h.appendChild(mk("small",0,"Serviço concluído: separa custo e lucro"));hd.appendChild(bk);hd.appendChild(h);sh.appendChild(hd);
  var r=mk("div","f2");var l1=mk("label",0,"Cliente"),i1=mk("input","fld");i1.value=D.cliente;i1.oninput=function(){D.cliente=i1.value};l1.appendChild(i1);var l2=mk("label",0,"Aparelho"),i2=mk("input","fld");i2.value=D.aparelho;i2.oninput=function(){D.aparelho=i2.value};l2.appendChild(i2);r.appendChild(l1);r.appendChild(l2);sh.appendChild(r);
+ var rr=mk("div","f2");var l3=mk("label",0,"CPF do cliente"),i3=mk("input","fld");i3.inputMode="numeric";i3.placeholder="000.000.000-00";i3.value=D.cpf||"";i3.oninput=function(){var d=i3.value.replace(/\D/g,"").slice(0,11);var f=d.replace(/^(\d{3})(\d)/,"$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/,".$1-$2");if(f!==i3.value)i3.value=f;D.cpf=f};l3.appendChild(i3);var l4=mk("label",0,"WhatsApp / contato"),i4=mk("input","fld");i4.type="tel";i4.inputMode="tel";i4.placeholder="(87) 99999-9999";i4.value=D.tel||"";i4.oninput=function(){D.tel=i4.value};l4.appendChild(i4);rr.appendChild(l3);rr.appendChild(l4);sh.appendChild(rr);
  sh.appendChild(mk("div","secl","SERVIÇOS E PEÇAS"));
  var sum=mk("div","cbox sum");
  function upd(){var c=calc(D);sum.innerHTML="";[["Total da venda",R2(c.total),1],["Custo das peças",R2(c.cu)],["Lucro nas peças",R2(c.lp)],["Lucro na mão de obra",R2(c.lm)]].concat(c.taxa?[["Taxa do cartão ("+D.taxa+"%)","- "+R2(c.taxa)]]:[]).concat([["Lucro total",R2(c.lucro),1]]).forEach(function(x){var ln=mk("div","ln");var a=mk("span",0,x[0]),b=mk(x[2]?"b":"span",0,x[1]);ln.appendChild(a);ln.appendChild(b);sum.appendChild(ln)});
@@ -1878,6 +1890,8 @@ function drawSheet(){var sh=document.getElementById("sheet");sh.innerHTML="";var
  var ap=mk("button","btn","+ Dividir em outra forma");ap.onclick=function(){var c=calc(D),pg=0;D.pag.forEach(function(p){pg+=+p.v||0});D.pag.push({f:"Dinheiro",v:Math.max(0,Math.round((c.total-pg)*100)/100)});drawSheet()};sh.appendChild(ap);
  var pw=mk("p","hint");pw.style.color="#c27c0e";sh.appendChild(pw);
  if(D.itens.some(function(i){return i.sid})){var lb=mk("label","ck"),ck=mk("input");ck.type="checkbox";ck.checked=D.baixa;ck.onchange=function(){D.baixa=ck.checked};lb.appendChild(ck);lb.appendChild(document.createTextNode(" Dar baixa de 1 unidade no estoque das peças usadas"));lb.style.cssText="display:block;font-size:14px;color:var(--ink);margin:8px 0";sh.appendChild(lb)}
+ sh.appendChild(mk("div","secl","TERMO DE GARANTIA"));var sgw=mk("div","seg");sgw.style.display="inline-flex";var tv=mk("div","termo");[90,180].forEach(function(dd){var b=mk("button",0,dd+" dias");b.type="button";b.setAttribute("aria-pressed",String((D.wd||WD)===dd));b.onclick=function(){D.wd=dd;[].forEach.call(sgw.children,function(c){c.setAttribute("aria-pressed",String(c===b))});tv.textContent=warrFullFor(dd)};sgw.appendChild(b)});sh.appendChild(sgw);
+ tv.textContent=warrFullFor(D.wd||WD);sh.appendChild(tv);sh.appendChild(mk("p","hint","Este termo vai junto no recibo da venda. O texto pode ser editado na aba OS."));
  sh.appendChild(mk("div","secl","RESUMO"));sh.appendChild(sum);
  var ac2=mk("div","acts"),sv=mk("button","btn pri","Salvar no caixa"),cn=mk("button","btn","Cancelar");cn.onclick=closeSheet;
  sv.onclick=function(){D.itens=D.itens.filter(function(i){return (i.nome||"").trim()||i.peca||i.mo});if(!D.itens.length){pw.textContent="Adicione pelo menos um serviço com valor.";return}
@@ -1885,7 +1899,7 @@ function drawSheet(){var sh=document.getElementById("sheet");sh.innerHTML="";var
   if(D.baixa)D.itens.forEach(function(i){if(!i.sid)return;var st=S.filter(function(e){return e.id===i.sid})[0];if(st){st.qtd=Math.max(0,(+st.qtd||0)-1);i.bx=1}});D.bxv=1;if(D.baixa&&D.itens.some(function(i){return i.sid}))saveS();
   var rec=JSON.parse(JSON.stringify(D));delete rec.baixa;VEND.unshift(rec);saveV();
   if(D.osid){var o=O.filter(function(x){return x.id===D.osid})[0];if(o){o.vid=rec.id;if(o.status!=="Entregue")o.status="Entregue";saveO()}}
-  closeSheet();tab(7)};
+  drawDone(rec)};
  ac2.appendChild(sv);ac2.appendChild(cn);sh.appendChild(ac2);upd()}
 /* painel */
 var CXP="mes";
@@ -1923,7 +1937,7 @@ function drawCaixa(){var v=document.getElementById("caixa");v.innerHTML="";v.cla
    (x.pag||[]).forEach(function(p){r.appendChild(mk("span","pchip",p.f+" "+R2(p.v)))});
    var dt=mk("div","exd");dt.hidden=true;(x.itens||[]).forEach(function(i){var ln=mk("div","ln");ln.appendChild(mk("span",0,i.nome||"Serviço"));ln.appendChild(mk("span",0,R2((+i.peca||0)+(+i.mo||0))));dt.appendChild(ln)});
    [["Custo das peças",c.cu],["Lucro nas peças",c.lp],["Lucro na mão de obra",c.lm]].concat(c.desc?[["Desconto",-c.desc]]:[]).concat(c.taxa?[["Taxa do cartão",-c.taxa]]:[]).concat([["Lucro",c.lucro]]).forEach(function(z){var ln=mk("div","ln");ln.appendChild(mk("span",0,z[0]));ln.appendChild(mk("b",0,R2(z[1])));dt.appendChild(ln)});
-   var ac=mk("div","acts"),rp=mk("button","btn","Recibo em PDF"),dl=mk("button","btn","Cancelar venda"),arm=false;rp.onclick=function(){pdfRecibo(x,rp)};var dev=(x.itens||[]).filter(function(i){return i.sid&&(x.bxv?i.bx:true)&&S.some(function(e){return e.id===i.sid})});dl.onclick=function(){if(!arm){arm=true;dl.textContent=dev.length?"Cancelar e devolver "+dev.length+" peça(s) ao estoque? Toque de novo":"Toque de novo para cancelar";dl.style.color="#e5484d";setTimeout(function(){arm=false;dl.textContent="Cancelar venda";dl.style.color=""},3500);return}dev.forEach(function(i){var st=S.filter(function(e){return e.id===i.sid})[0];if(st)st.qtd=(+st.qtd||0)+1});if(dev.length)saveS();if(x.osid){var o=O.filter(function(z){return z.id===x.osid})[0];if(o&&o.vid===x.id){delete o.vid;saveO()}}VEND=VEND.filter(function(y){return y!==x});saveV();drawCaixa()};ac.appendChild(rp);ac.appendChild(dl);dt.appendChild(ac);
+   var ac=mk("div","acts"),wz=mk("a",0,"WhatsApp do cliente");wz.target="_blank";wz.rel="noopener";wz.href=vendaLink(x);ac.appendChild(wz);var rp=mk("button","btn","Recibo em PDF"),dl=mk("button","btn","Cancelar venda"),arm=false;rp.onclick=function(){pdfRecibo(x,rp)};var dev=(x.itens||[]).filter(function(i){return i.sid&&(x.bxv?i.bx:true)&&S.some(function(e){return e.id===i.sid})});dl.onclick=function(){if(!arm){arm=true;dl.textContent=dev.length?"Cancelar e devolver "+dev.length+" peça(s) ao estoque? Toque de novo":"Toque de novo para cancelar";dl.style.color="#e5484d";setTimeout(function(){arm=false;dl.textContent="Cancelar venda";dl.style.color=""},3500);return}dev.forEach(function(i){var st=S.filter(function(e){return e.id===i.sid})[0];if(st)st.qtd=(+st.qtd||0)+1});if(dev.length)saveS();if(x.osid){var o=O.filter(function(z){return z.id===x.osid})[0];if(o&&o.vid===x.id){delete o.vid;saveO()}}VEND=VEND.filter(function(y){return y!==x});saveV();drawCaixa()};ac.appendChild(rp);ac.appendChild(dl);dt.appendChild(ac);
    r.appendChild(dt);t.style.cursor="pointer";t.onclick=function(){dt.hidden=!dt.hidden};xb.appendChild(r)});v.appendChild(xb)}
  drawCob(v);drawEmp(v)}
 function drawEmp(v){var E=emp(),g=mk("div","cbox emp");g.appendChild(mk("h3",0,"Dados da empresa (saem no PDF)"));
@@ -1990,9 +2004,9 @@ function pdfOS(o,btn){busy(btn);var B=[{t:"kv",k:"Cliente",v:o.cliente||"—"},{
  if(o.fotos&&o.fotos.length){B.push({t:"h",v:"Fotos na entrada"});B.push({t:"imgs",list:[]});}
  B.push({t:"h",v:"Termo de garantia"});B.push({t:"small",v:warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")});B.cliente=true;
  Promise.all((o.fotos||[]).map(loadImg)).then(function(ims){B.forEach(function(b){if(b.t==="imgs")b.list=ims});return buildPDF(B,"Ordem de Serviço nº "+o.num)}).then(function(bl){sharePDF(bl,"OS "+o.num+" "+slug(o.cliente)+".pdf",btn)})}
-function pdfRecibo(v,btn){busy(btn);var c=calc(v),B=[{t:"kv",k:"Cliente",v:v.cliente||"—"},{t:"kv",k:"Aparelho",v:v.aparelho||"—"},{t:"kv",k:"Data",v:new Date(v.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})},{t:"h",v:"Serviços"}];
+function pdfRecibo(v,btn){busy(btn);var c=calc(v),B=[{t:"kv",k:"Cliente",v:v.cliente||"—"}].concat(v.cpf?[{t:"kv",k:"CPF",v:v.cpf}]:[]).concat(v.tel?[{t:"kv",k:"Contato",v:v.tel}]:[]).concat([{t:"kv",k:"Aparelho",v:v.aparelho||"—"},{t:"kv",k:"Data",v:new Date(v.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})},{t:"h",v:"Serviços"}]);
  (v.itens||[]).forEach(function(i){B.push({t:"kv",k:i.nome||"Serviço",v:R2((+i.peca||0)+(+i.mo||0))})});B.push({t:"line"});if(c.desc){B.push({t:"kv",k:"Subtotal",v:R2(c.bruto)});B.push({t:"kv",k:"Desconto",v:"- "+R2(c.desc)})}B.push({t:"kv",k:"Total pago",v:R2(c.total),b:1});
- B.push({t:"h",v:"Pagamento"});(v.pag||[]).forEach(function(p){B.push({t:"kv",k:p.f,v:R2(p.v)})});B.push({t:"h",v:"Termo de garantia"});B.push({t:"small",v:warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")});
+ B.push({t:"h",v:"Pagamento"});(v.pag||[]).forEach(function(p){B.push({t:"kv",k:p.f,v:R2(p.v)})});B.push({t:"h",v:"Termo de garantia"});B.push({t:"small",v:warrFullFor(v.wd).replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")});B.cliente=true;
  buildPDF(B,"Recibo").then(function(bl){sharePDF(bl,"Recibo "+slug(v.cliente)+".pdf",btn)})}
 function pdfQuote(q,items,grand,d,btn){busy(btn);var B=[];if(q.cl)B.push({t:"kv",k:"Cliente",v:q.cl});if(q.mod)B.push({t:"kv",k:"Aparelho",v:q.mod});B.push({t:"h",v:"Serviços"});items.forEach(function(i){B.push({t:"kv",k:i.nome,v:R2((+i.peca||0)+(+i.mo||0))})});B.push({t:"line"});if(d>0){B.push({t:"kv",k:"Subtotal",v:R2(grand)});B.push({t:"kv",k:"Desconto",v:"- "+R2(d)})}B.push({t:"kv",k:"Total",v:R2(grand-d),b:1});
  B.push({t:"h",v:"Condições"});B.push({t:"p",v:(FOOT?FOOT+" ":"")+"Orçamento válido por 10 dias."});if(WON)B.push({t:"p",v:warrShort()});
@@ -2191,6 +2205,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221030200 -->
+<!-- versao 20261221031101 -->
 </body>
 </html>
