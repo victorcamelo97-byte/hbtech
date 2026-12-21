@@ -87,6 +87,7 @@ nav button{font-size:13px;padding:9px 2px}
 .mrow{display:flex;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;color:var(--ink);font:16px inherit;font-family:inherit;text-align:left}
 .mrow .tag{margin-left:auto;font-size:12px;color:var(--ok);font-weight:700;margin-right:8px}.mrow .chev{color:var(--mute);font-size:20px}
 .mrow:not(:has(.tag)) .chev{margin-left:auto}
+.mrow .tag.muted{color:var(--mute);font-weight:500;font-size:14px}
 .pt{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;width:100%;text-align:left;color:var(--ink);font-family:inherit}
 .pt .dot{width:12px;height:12px;border-radius:50%;background:#f08c3c;flex:none}
 .pt b{display:block;font-size:15px}.pt code{color:var(--mute);font-size:14px}
@@ -433,14 +434,14 @@ function drawBanc(){var v=document.getElementById("banc");v.innerHTML="";
   var extra=[];S.forEach(function(e){if(e.modelo&&/iphone/i.test(e.modelo))extra.push(e.modelo)});BSOL.forEach(function(x){if(x.a===a.id)extra.push(x.mod)});(BV.extra||[]).forEach(function(x){extra.push(x)});
   var all=MODELOS.slice();extra.forEach(function(x){if(!all.some(function(y){return nm(y)===nm(x)}))all.push(x)});
   function fill(){list.innerHTML="";var q=nm(sq.value);var shown=all.filter(function(m){return !q||nm(m).indexOf(q)>-1});if(!q&&!BV.all)shown=shown.filter(function(m){return solOf(a.id,m)});if(!q&&!BV.all&&!shown.length)list.appendChild(mk("p","hint","Nenhum modelo cadastrado ainda neste atalho."));
-   shown.forEach(function(m){var r=mk("button","mrow");r.appendChild(mk("span",0,m));if(solOf(a.id,m))r.appendChild(mk("span","tag","✓ cadastrado"));r.appendChild(mk("span","chev","›"));r.onclick=function(){BV.view="sol";BV.mod=m;BV.edit=!solOf(a.id,m);BV.draft=null;BV.z=1;BV.q=sq.value;drawBanc();document.getElementById("banc").scrollTop=0};list.appendChild(r)});
+   shown.forEach(function(m){var r=mk("button","mrow");r.appendChild(mk("span",0,m));var so=solOf(a.id,m);if(so)r.appendChild(so.tag?mk("span","tag muted",so.tag):mk("span","tag","✓ cadastrado"));r.appendChild(mk("span","chev","›"));r.onclick=function(){BV.view="sol";BV.mod=m;BV.edit=!solOf(a.id,m);BV.draft=null;BV.z=1;BV.q=sq.value;drawBanc();document.getElementById("banc").scrollTop=0};list.appendChild(r)});
    if(q&&!shown.length){var ad=mk("button","mrow");ad.appendChild(mk("span",0,"+ Adicionar “"+sq.value.trim()+"”"));ad.onclick=function(){BV.extra=(BV.extra||[]).concat([sq.value.trim()]);BV.view="sol";BV.mod=sq.value.trim();BV.edit=true;BV.draft=null;drawBanc()};list.appendChild(ad)}}
   sq.oninput=function(){BV.q=sq.value;fill()};fill();
   var tg=mk("button","btn",BV.all?"Mostrar só os cadastrados":"+ Cadastrar outro modelo (ver todos)");tg.style.marginTop="12px";tg.onclick=function(){BV.all=!BV.all;drawBanc()};v.appendChild(tg);return}
  // solução
  var sol=solOf(a.id,BV.mod);
  if(BV.edit)return drawBEdit(v,a,sol);
- v.appendChild(bhead(a.t,BV.mod,function(){BV.view="models";drawBanc()}));
+ v.appendChild(bhead(a.t,BV.mod+(sol&&sol.tag?" · "+sol.tag:""),function(){BV.view="models";drawBanc()}));
  if(!sol){v.appendChild(mk("p","hint","Ainda não cadastrado."));return}
  if(sol.obs){v.appendChild(mk("div","secl","INFORMAÇÕES DO ROTEIRO"));var ob=mk("p",0,sol.obs);ob.style.cssText="margin:0;white-space:pre-wrap;font-size:15px";v.appendChild(ob)}
  v.appendChild(mk("div","secl","PONTOS NA PLACA"));
@@ -464,7 +465,7 @@ function bViewer(parent,sol,editing,onTap){
  im.onload=function(){setZ(BV.z||1)};place();setZ(BV.z||1);
  return {place:place,focus:function(i){var p=(sol.pts||[])[i];if(!p||p.x==null)return;if(BV.z<2.5)setZ(3);var r=box.getBoundingClientRect();box.scrollLeft=p.x*inn.offsetWidth-r.width/2;box.scrollTop=p.y*inn.offsetHeight-r.height/2;box.scrollIntoView({block:"nearest",behavior:"smooth"});var m=mks[i];if(m){m.classList.remove("on");void m.offsetWidth;m.classList.add("on")}}}}
 function drawBEdit(v,a,sol){
- if(!BV.draft){BV.orig=sol?JSON.parse(JSON.stringify(sol)):null;BV.draft=sol?JSON.parse(JSON.stringify(sol)):{id:"s"+Date.now()+"-"+Math.floor(Math.random()*1e4),a:a.id,mod:BV.mod,pts:[{n:a.t.replace(/^Localizar\s+/i,""),ref:""}],obs:"",img:"",link:""}}
+ if(!BV.draft){BV.orig=sol?JSON.parse(JSON.stringify(sol)):null;BV.draft=sol?JSON.parse(JSON.stringify(sol)):{id:"s"+Date.now()+"-"+Math.floor(Math.random()*1e4),a:a.id,mod:BV.mod,pts:a.id==="eep"?[{n:"EEPROM Lógica",ref:""},{n:"EEPROM RF",ref:""}]:[{n:a.t.replace(/^Localizar\s+/i,""),ref:""}],obs:"",img:"",link:"",tag:a.id==="eep"?"Lógica e RF":""}}
  var D=BV.draft;
  function real(){return D.img||(D.obs||"").trim()||(D.link||"").trim()||D.pts.some(function(p){return (p.ref||"").trim()||p.x!=null})}
  function commit(){clearTimeout(BV.t);if(!real())return;var i=-1;BSOL.forEach(function(x,j){if(x.id===D.id)i=j});if(i>-1)BSOL[i]=D;else BSOL.push(D);saveBS()}
@@ -482,6 +483,8 @@ function drawBEdit(v,a,sol){
   if(D.pts.length>1){var rm=mk("button","btn","Remover");rm.onclick=function(){D.pts.splice(i,1);BV.act=0;commit();drawBanc()};ac.appendChild(rm)}
   g.appendChild(ac);v.appendChild(g)});
  var ap=mk("button","btn","+ Adicionar ponto");ap.onclick=function(){D.pts.push({n:"",ref:""});BV.act=D.pts.length-1;drawBanc()};v.appendChild(ap);
+ v.appendChild(mk("div","secl","ETIQUETA NA LISTA (OPCIONAL)"));var tgi=mk("input","fld");tgi.placeholder="Ex.: Lógica e RF";tgi.value=D.tag||"";tgi.oninput=function(){D.tag=tgi.value.trim();bc()};v.appendChild(tgi);
+ if(a.id==="eep"){var tch=mk("div","chips");tch.style.padding="8px 0 0";["Lógica e RF","Só lógica","Só RF"].forEach(function(t){var b=mk("button",0,t);b.onclick=function(){D.tag=t;tgi.value=t;commit()};tch.appendChild(b)});v.appendChild(tch)}
  v.appendChild(mk("div","secl","IMAGEM DA PLACA"));
  var fl=mk("label","btn",D.img?"Trocar imagem":"Escolher print do boardview ou foto"),fi=mk("input");fi.type="file";fi.accept="image/*";fi.hidden=true;fl.appendChild(fi);v.appendChild(fl);
  fi.onchange=function(){var f=fi.files[0];if(!f)return;shrinkBig(f,function(u){D.img=u;BV.z=1;commit();drawBanc()})};
@@ -490,7 +493,7 @@ function drawBEdit(v,a,sol){
  v.appendChild(mk("div","secl","INFORMAÇÕES DO ROTEIRO"));var ob=mk("textarea","fld");ob.rows=3;ob.placeholder="Ex.: BB 1. Encostar a pinça no pino 1 do J7700 e no GND.";ob.value=D.obs||"";ob.oninput=function(){D.obs=ob.value;bc()};v.appendChild(ob);
  v.appendChild(mk("div","secl","LINK DO BOARDVIEW (OPCIONAL)"));var lk=mk("input","fld");lk.type="url";lk.placeholder="https://…";lk.value=D.link||"";lk.oninput=function(){D.link=lk.value.trim();bc()};v.appendChild(lk);
  var ac2=mk("div","acts");ac2.style.marginTop="14px";var sv2=mk("button","btn pri","Concluir"),cn=mk("button","btn","Desfazer alterações");
- sv2.onclick=function(){D.pts=D.pts.filter(function(p){return (p.n||"").trim()||(p.ref||"").trim()||p.x!=null});if(!D.pts.length)D.pts=[{n:"",ref:""}];commit();var had=real();BV.edit=false;BV.draft=null;if(!had)BV.view="models";drawBanc();document.getElementById("banc").scrollTop=0};
+ sv2.onclick=function(){var kp=D.pts.filter(function(p){return (p.ref||"").trim()||p.x!=null});D.pts=kp.length?kp:D.pts.slice(0,1);commit();var had=real();BV.edit=false;BV.draft=null;if(!had)BV.view="models";drawBanc();document.getElementById("banc").scrollTop=0};
  cn.onclick=function(){clearTimeout(BV.t);var o=BV.orig;BSOL=BSOL.filter(function(x){return x.id!==D.id});if(o)BSOL.push(o);saveBS();BV.edit=false;BV.draft=null;if(!o)BV.view="models";drawBanc()};
  ac2.appendChild(sv2);ac2.appendChild(cn);v.appendChild(ac2)}
 function drawBManage(v){v.appendChild(bhead("Atalhos de bancada","Renomeie, crie ou apague atalhos.",function(){tab(1)}));
@@ -684,6 +687,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221021148 -->
+<!-- versao 20261221021642 -->
 </body>
 </html>
