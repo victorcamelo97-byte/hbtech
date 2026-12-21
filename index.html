@@ -2650,7 +2650,7 @@ var TDEF=[
  {k:"movimento",g:"Sensores",t:"Acelerômetro e giroscópio",a:1,d:"Toque em Iniciar e gire o aparelho em todas as direções. O teste passa sozinho quando os sensores responderem."},
  {k:"bussola",g:"Sensores",t:"Bússola",a:1,d:"Toque em Iniciar e gire o aparelho deitado, como um volante. O teste passa quando a direção mudar bastante."},
  {k:"gps",g:"Sensores",t:"GPS / localização",a:1,d:"Toque em Iniciar e permita a localização. Passa com precisão de até 100 metros (melhor perto de janela ou ao ar livre)."},
- {k:"faceid",g:"Sensores",t:"Face ID / Touch ID",d:"Bloqueie o aparelho e desbloqueie com Face ID (ou Touch ID). Confira também em Ajustes › Face ID e Código se dá para configurar um rosto."},
+ {k:"faceid",g:"Sensores",t:"Face ID / Touch ID",d:"Toque no botão abaixo: o app chama o Face ID de verdade. Confira também em Ajustes › Face ID e Código se dá para configurar um rosto (se aparecer “Face ID indisponível”, é defeito)."},
  {k:"wifi",g:"Conexões",t:"Wi-Fi e internet",a:1,d:"Conectado no Wi-Fi, toque em Iniciar. O app mede a velocidade de download."},
  {k:"dados",g:"Conexões",t:"Dados móveis (4G/5G)",a:1,d:"Desligue o Wi-Fi, deixe só os dados móveis e toque em Iniciar."},
  {k:"chip",g:"Conexões",t:"Chip, sinal e IMEI",d:"Com chip: aparecem as barras de sinal e o nome da operadora? Disque *#06#: tem que mostrar IMEI (e EID nos modelos com eSIM). Faça ou receba uma ligação."},
@@ -2731,7 +2731,22 @@ var TRUN={
  wifi:function(a,S,R){tNet(a,S,R)},
  dados:function(a,S,R){tNet(a,S,R)},
  teclado:function(a,S,R){var x=mk("textarea","fld");x.rows=3;x.placeholder="Digite aqui: o rato roeu a roupa do rei de Roma 1234567890";a.appendChild(x);x.oninput=function(){if(x.value.length>=20)R("ok",x.value.length+" caracteres")}},
- faceid:function(a,S,R){if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(ok){a.appendChild(mk("p","hint",ok?"O iPhone informa que tem um método de desbloqueio seguro ativo (Face ID, Touch ID ou código). Faça o teste de desbloqueio para confirmar o Face ID.":"O iPhone não informa nenhum método de desbloqueio seguro ativo. Configure um código e o Face ID para testar."))},function(){})}};
+ faceid:function(a,S,R){var bt=mk("button","btn pri","🙂 Testar o Face ID agora");a.appendChild(bt);
+  a.appendChild(mk("p","hint","O app chama a tela de confirmação do Face ID do iPhone. Olhe para a tela. O certo é aparecer a animação do Face ID e confirmar pelo rosto. Se o iPhone pular direto para o código, ou mostrar “Face ID indisponível”, o Face ID está com defeito."));
+  function rnd(n){var u=new Uint8Array(n);crypto.getRandomValues(u);return u}
+  function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))}
+  function unb64(t){var s2=atob(t),u=new Uint8Array(s2.length);for(var i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);return u}
+  var saved=null;try{saved=localStorage.getItem("pc_fid_cred")}catch(e){}
+  if(!window.PublicKeyCredential||!navigator.credentials){bt.disabled=true;S("Este navegador não permite chamar o Face ID. Faça o teste bloqueando e desbloqueando o aparelho.");return}
+  if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(ok){if(!ok)S("O iPhone não informa Face ID ou código ativo. Configure um código e o Face ID em Ajustes › Face ID e Código, e teste de novo.",false)},function(){});
+  bt.onclick=function(){bt.disabled=true;S("Olhe para a tela…");
+   var p=saved?navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:unb64(saved),transports:["internal"]}],userVerification:"required",timeout:60000}})
+    :navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"HBTECH Testador"},user:{id:rnd(16),name:"teste-faceid-hbtech",displayName:"Teste Face ID HBTECH (pode apagar)"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},attestation:"none",timeout:60000}});
+   p.then(function(cr){bt.disabled=false;bt.textContent="🙂 Testar de novo";if(!saved&&cr&&cr.rawId){try{localStorage.setItem("pc_fid_cred",b64(cr.rawId));saved=b64(cr.rawId)}catch(e){}}
+     S("✓ O iPhone confirmou a identidade. Se foi pelo rosto (com a animação do Face ID, sem pedir código), marque Funciona. Se pediu o código, marque Com defeito.",true)},
+    function(e){bt.disabled=false;var n=e&&e.name||"";if(n==="InvalidStateError"||(saved&&n==="NotAllowedError"&&/credential/i.test(e.message||""))){try{localStorage.removeItem("pc_fid_cred")}catch(x){}saved=null}
+     S(n==="NotAllowedError"?"O Face ID não confirmou ou o teste foi cancelado. Tente de novo olhando para a tela. Se falhar sempre, o Face ID está com defeito.":n==="SecurityError"?"O iPhone não deixou chamar o Face ID por esta página.":"Não consegui chamar o Face ID ("+(n||"erro")+").",false)})};
+  a.appendChild(mk("p","hint","Na primeira vez, o iPhone cria uma chave de acesso chamada “Teste Face ID HBTECH”. Ela só serve para este teste e pode ser apagada no app Senhas depois."))}};
 function tCam(a,S,R,face){var b=mk("button","btn pri","Abrir câmera"),vid=mk("video"),ls=mk("div","chips");vid.setAttribute("playsinline","");vid.muted=true;vid.autoplay=true;vid.className="tvid";a.appendChild(b);a.appendChild(ls);a.appendChild(vid);var seen={};
  function play(c){tStopAll();return navigator.mediaDevices.getUserMedia({video:c,audio:false}).then(function(s){TSTREAMS.push(s);vid.srcObject=s;vid.style.display="block";var tr=s.getVideoTracks()[0];seen[tr.label||"câmera"]=1;var n=Object.keys(seen).length;R("ok",n+" lente"+(n>1?"s":"")+" funcionando");return s},function(e){var n=e&&e.name||"";S(n==="NotAllowedError"?"O iPhone bloqueou a câmera para esta página. Toque de novo e escolha Permitir (ou abra o teste pelo Safari).":n==="NotReadableError"?"A câmera está ocupada ou não respondeu: feche outros apps e tente de novo. Se continuar, pode ser defeito.":"Não abriu a câmera ("+(n||"erro")+"). Pode ser defeito.",false)})}
  b.onclick=function(){if(!navigator.mediaDevices){S("Câmera não disponível.",false);return}tAudio("auto");play({facingMode:face}).then(function(){return navigator.mediaDevices.enumerateDevices()}).then(function(L){if(!L)return;ls.innerHTML="";L.filter(function(d){return d.kind==="videoinput"&&(face==="user"?/front|frontal|dianteira/i.test(d.label):!/front|frontal|dianteira/i.test(d.label))}).forEach(function(d){var x=mk("button",0,d.label||"Câmera");x.onclick=function(){play({deviceId:{exact:d.deviceId}})};ls.appendChild(x)});if(ls.children.length>1)S("Toque em cada lente acima para testar todas.")})}}
@@ -3003,6 +3018,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221072717 -->
+<!-- versao 20261221073141 -->
 </body>
 </html>
