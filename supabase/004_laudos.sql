@@ -1,0 +1,3 @@
+-- Testador de iPhone: laudo enviado pelo aparelho testado (sem login), só criação.
+-- Função enviar_laudo(p_id, p_body): valida id, tamanho (30 KB) e limite de 200 por hora; grava em docs (col 'laudo').
+-- Ver migração "laudos_testador".
