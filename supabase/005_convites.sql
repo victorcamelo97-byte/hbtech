@@ -1,0 +1,5 @@
+-- Convites de convidado (aplicado no Supabase em 2026-12-21)
+-- tabela convites(token, nome, criado_por, criado_em, revogado, usos, ultimo_uso), leitura só para admin
+-- criar_convite(p_nome) -> token  (admin)
+-- revogar_convite(p_token)        (admin)
+-- convite_dados(p_token) -> {nome, batal, bsol, emp{nome,logo,tel}}  (anônimo; só atalhos de bancada)

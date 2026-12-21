@@ -279,6 +279,8 @@ header .saved{font-size:11px;text-align:right;line-height:1.2}
 header .hdinfo{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}header .hdinfo .saved{margin-left:0}header .credit{font-size:11px;color:var(--mute);white-space:nowrap}
 #gate .gcred{font-size:12px;color:var(--mute);margin-top:22px}
 #tester .tcred{font-size:12px!important;color:var(--mute)!important;text-align:center;margin-top:26px}
+body.guest nav button{display:none}body.guest nav #t1,body.guest nav #t9{display:block}
+body.guest .gban{background:var(--bub);color:var(--ink);border-radius:14px;padding:10px 14px;margin:10px 0 4px;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -2380,13 +2382,14 @@ var ANATEL_URL="https://www.consultaserialaparelho.com.br/public-web/homeSiga?to
 function luhnOk(d){if(!/^\d{15}$/.test(d))return false;var s=0;for(var i=0;i<15;i++){var n=+d[14-i];if(i%2){n*=2;if(n>9)n-=9}s+=n}return s%10===0}
 function drawFerr(){var v=document.getElementById("ferr");v.innerHTML="";
  if(FT==="imei")return drawImei(v);
+ if(FT==="envio"&&GUEST)FT=null;
  if(FT==="esim")return drawEsim(v);
  if(FT==="envio")return drawEnvio(v);
  if(FT==="dolar")return drawDolar(v);
  if(FT==="busca")return drawBusca(v);
  if(FT==="testador")return drawTestador(v);
  v.appendChild(mk("h2",0,"Ferramentas"));
- [["📱","Testador de iPhone","Tela, som, câmeras, sensores, conexões, botões e bateria, com laudo",function(){FT="testador";drawFerr();v.scrollTop=0}],["🛒","Buscador de preços","Procura o produto nos principais sites, do menor preço",function(){FT="busca";drawFerr();v.scrollTop=0}],["💵","Cotação do dólar","Dólar comercial e turismo, atualizando sozinho",function(){FT="dolar";drawFerr();v.scrollTop=0}],["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}],["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]].forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
+ [["📱","Testador de iPhone","Tela, som, câmeras, sensores, conexões, botões e bateria, com laudo",function(){FT="testador";drawFerr();v.scrollTop=0}],["🛒","Buscador de preços","Procura o produto nos principais sites, do menor preço",function(){FT="busca";drawFerr();v.scrollTop=0}],["💵","Cotação do dólar","Dólar comercial e turismo, atualizando sozinho",function(){FT="dolar";drawFerr();v.scrollTop=0}],["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],].concat(GUEST?[]:[["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}]]).concat([["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]]).forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
  v.appendChild(mk("p","hint","Novas ferramentas vão aparecer aqui."))}
 function drawImei(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Consulta de IMEI");h.appendChild(mk("small",0,"Restrição por roubo, furto ou extravio (Anatel)"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder="Digite os 15 números do IMEI";x.value=IMV;v.appendChild(x);
@@ -2597,7 +2600,7 @@ var SITES=[["Mercado Livre",function(q){return "https://lista.mercadolivre.com.b
 function drawBusca(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Buscador de preços");h.appendChild(mk("small",0,"A busca abre já ordenada pelo menor preço, quando o site permite"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var x=mk("input","fld");x.placeholder="Ex.: tela iPhone 13 OLED, iPhone 14 128GB";x.value=BQ;x.style.fontSize="17px";x.style.letterSpacing="0";x.enterKeyHint="search";v.appendChild(x);
  var sg=mk("div","chips");sg.style.padding="8px 0";var seen={};APAR.concat([]).slice(0,40).forEach(function(a){var t=a.modelo+" "+a.mem;if(seen[t])return;seen[t]=1;if(Object.keys(seen).length>8)return;var b=mk("button",0,t);b.onclick=function(){x.value=t;BQ=t;fill()};sg.appendChild(b)});if(sg.children.length)v.appendChild(sg);
- var ab=mk("button","btn pri","🔎 Buscar preços em todas as lojas");v.appendChild(ab);var ast=mk("p","hint");v.appendChild(ast);var aout=mk("div");v.appendChild(aout);
+ var ab=mk("button","btn pri","🔎 Buscar preços em todas as lojas");if(!GUEST)v.appendChild(ab);var ast=mk("p","hint");v.appendChild(ast);var aout=mk("div");v.appendChild(aout);
  ab.onclick=function(){autoBusca(x.value.trim(),false)};
  function autoBusca(q,fresh){if(q.length<2){x.focus();return}BQ=q;ab.disabled=true;ab.textContent="Buscando…";ast.textContent="";aout.innerHTML="";
   SBC.functions.invoke("precos",{body:{q:q,fresh:!!fresh}}).then(function(r){ab.disabled=false;ab.textContent="🔎 Buscar preços em todas as lojas";var d=r.data||{};
@@ -2650,6 +2653,18 @@ function c128img(img){var W=img.naturalWidth||img.width,H=img.naturalHeight||img
   for(var s0=0;s0<2;s0++){c128row(s0?runs.slice(1):runs).forEach(function(t){found[t]=(found[t]||0)+1})}}
  return Object.keys(found).filter(function(k){return found[k]>=2})}
 
+/* ===== convidado: só bancada e ferramentas ===== */
+var GUEST=null;
+function startGuest(tok){CWAIT=false;document.body.classList.add("guest");guestUI();
+ sbLib().then(function(){SBC=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});return SBC.rpc("convite_dados",{p_token:tok})})
+ .then(function(r){if(r.error||!r.data){gate("msg","Este convite não é válido ou foi cancelado. Peça um novo link para a HBTECH.");return}var d=r.data;GUEST={nome:d.nome||"Convidado",tok:tok};
+   function put(){BATAL=(d.batal&&d.batal.length)?d.batal.slice().sort(function(x,y){return (x.o||0)-(y.o||0)}):null;BSOL=(d.bsol||[]).slice();EMP=Object.assign({id:"emp",nome:"HBTECH"},d.emp||{});drawBHome();if(CUR===6)drawBanc()}
+   put();setTimeout(put,1500);var nb=document.getElementById("gnome");if(nb)nb.textContent="Convidado: "+GUEST.nome;cmark()},
+  function(){gate("msg","Este convite não é válido ou foi cancelado. Peça um novo link para a HBTECH.")})}
+function guestUI(){var t1=document.getElementById("t1");if(t1)t1.innerHTML="<i>🛠️</i>Bancada";
+ var hm=document.querySelector("#m1 .home");if(hm){[].forEach.call(hm.children,function(el){var keep=el.id==="bhome"||(el.classList.contains("sech")&&/Atalhos de bancada/.test(el.textContent));el.style.display=keep?"":"none"});
+  var be=document.getElementById("bedit");if(be)be.style.display="none";var bn=mk("div","gban");bn.id="gnome";bn.textContent="Convidado";hm.insertBefore(bn,hm.firstChild)}
+ var sv=document.getElementById("saved");if(sv)sv.style.display="none"}
 /* ===== testador de iPhone ===== */
 var LAUDOS=[];try{LAUDOS=JSON.parse(localStorage.getItem("pc_laudo")||"[]")||[]}catch(e){}
 function saveLaudo(){try{localStorage.setItem("pc_laudo",JSON.stringify(LAUDOS))}catch(e){}csync("laudo")}
@@ -2865,7 +2880,7 @@ function drawTestador(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.
  var c1=mk("div","cbox");c1.appendChild(mk("h3",0,"Testar o aparelho do cliente"));c1.appendChild(mk("p","hint","Aponte a câmera do iPhone que vai ser testado para este QR Code. O teste abre nele, sem login, e o laudo chega aqui."));var w=mk("div");w.style.cssText="display:flex;justify-content:center;margin:6px 0";var q=qrCanvas(tLink(),260),im=new Image();im.src=q.toDataURL("image/png");im.className="qrc";im.alt="QR Code do testador";w.appendChild(im);c1.appendChild(w);
  var cp=mk("button","btn","Copiar link do testador");cp.onclick=function(){copy(tLink(),cp)};c1.appendChild(cp);v.appendChild(c1);
  var b2=mk("button","btn pri","Testar este aparelho");b2.onclick=function(){tOpen(false)};v.appendChild(b2);
- v.appendChild(mk("div","secl","LAUDOS ("+LAUDOS.length+")"));if(!LAUDOS.length)v.appendChild(mk("p","hint","Nenhum laudo ainda."));
+ if(GUEST)return;v.appendChild(mk("div","secl","LAUDOS ("+LAUDOS.length+")"));if(!LAUDOS.length)v.appendChild(mk("p","hint","Nenhum laudo ainda."));
  LAUDOS.slice(0,40).forEach(function(L){var ok=0,fa=0;(L.itens||[]).forEach(function(i){if(i.res==="ok")ok++;else if(i.res==="falha")fa++});var c=mk("div","cbox"),r=mk("div","ihist"),a=mk("div");a.appendChild(mk("b",0,L.aparelho||"Aparelho"));a.appendChild(mk("div","hint",[L.cliente,L.os?"OS "+L.os:"",L.imei,new Date(L.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),L.tecnico].filter(Boolean).join(" · ")));r.appendChild(a);r.appendChild(mk("span","tag "+(fa?"imp":"ok"),fa?fa+" com defeito":ok+" OK"));c.appendChild(r);
   var ac=mk("div","two");ac.style.marginTop="8px";var pd=mk("button","btn","📄 PDF"),vr=mk("button","btn","Ver");pd.onclick=function(){laudoPDF(L,pd)};vr.onclick=function(){TST=JSON.parse(JSON.stringify(L));TST.salvo=true;TSTPUB=false;var w2=document.getElementById("tester");if(!w2){w2=mk("div");w2.id="tester";document.body.appendChild(w2)}w2.style.display="block";TST.step=TDEF.length;tDraw()};ac.appendChild(vr);ac.appendChild(pd);c.appendChild(ac);v.appendChild(c)})}
 function startPublicTester(){CWAIT=false;sbLib().then(function(){SBC=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}).catch(function(){}).then(function(){tOpen(true)})}
@@ -2969,7 +2984,7 @@ function gate(mode,msg){var g=document.getElementById("gate");if(!g){g=mk("div")
 function ungate(){var g=document.getElementById("gate");if(g)g.style.display="none"}
 function sair(){try{cflushAll()}catch(e){}setTimeout(function(){(SBC?SBC.auth.signOut():Promise.resolve()).catch(function(){}).then(function(){return wipeLocal()}).then(function(){try{localStorage.removeItem("pc_uid")}catch(e){}location.reload()})},400)}
 
-function cinit(){if(/^#testador/.test(location.hash)){startPublicTester();return}CWAIT=true;cmark();
+function cinit(){if(/^#testador/.test(location.hash)){startPublicTester();return}var cv=location.hash.match(/^#convite=([A-Za-z0-9_-]{20,80})/);if(cv){startGuest(cv[1]);return}CWAIT=true;cmark();
  sbLib().then(function(){SBC=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   SBC.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")gate("nova")});
   return SBC.auth.getSession()}).then(function(r){var s=r&&r.data&&r.data.session;if(/type=recovery/.test(location.hash))return;if(!s){CWAIT=false;CERR="Entre para salvar";cmark();gate("login");return}startSession(s)})
@@ -3007,7 +3022,7 @@ function closeModal(){var m=document.getElementById("hbmodal");if(m)m.style.disp
 var ROLEN={admin:"Admin",vendedor:"Vendedor",pendente:"Aguardando liberação",bloqueado:"Bloqueado"};
 function acctSheet(){var c=modal("Conta");c.appendChild(mk("p",0,(ME.nome||ME.email)+" · "+ROLEN[ME.role]));c.appendChild(mk("p","hint",ME.email));
  if(ISA){var pn=PEDS.filter(function(p){return p.status==="pendente"}).length,b1=mk("button","btn pri","Pedidos de autorização"+(pn?" ("+pn+")":""));b1.onclick=function(){pedList()};c.appendChild(b1);
-  var tn=TEAM.filter(function(t){return t.role==="pendente"}).length,b2=mk("button","btn","Equipe e acessos"+(tn?" ("+tn+" novo"+(tn>1?"s":"")+")":""));b2.onclick=teamSheet;c.appendChild(b2)}
+  var tn=TEAM.filter(function(t){return t.role==="pendente"}).length,b2=mk("button","btn","Equipe e acessos"+(tn?" ("+tn+" novo"+(tn>1?"s":"")+")":""));b2.onclick=teamSheet;c.appendChild(b2);var b4=mk("button","btn","🔗 Convites de convidado");b4.onclick=convSheet;c.appendChild(b4)}
  else{var b3=mk("button","btn","Meus pedidos ao admin");b3.onclick=function(){pedList()};c.appendChild(b3)}
  var so=mk("button","btn","Sair desta conta");so.style.color="#e5484d";so.onclick=sair;c.appendChild(so)}
 
@@ -3019,6 +3034,17 @@ function teamSheet(){var c=modal("Equipe e acessos");document.getElementById("hb
   if(t.id===ME.id){sl.disabled=true;r.appendChild(mk("div","hint","Você"))}
   sl.onchange=function(){var v=sl.value;sl.disabled=true;rpc("set_role",{p_id:t.id,p_role:v,p_nome:null}).then(function(){t.role=v;sl.disabled=false;toast((t.nome||t.email)+": "+ROLEN[v]);badge()},function(e){sl.disabled=false;sl.value=t.role;toast("Não deu certo: "+e.message)})};r.appendChild(sl);c.appendChild(r)})}
 
+function convLink(t){return location.origin+location.pathname+"#convite="+t}
+function convSheet(){var c=modal("Convites de convidado");document.getElementById("hbmodal").dataset.v="conv";
+ c.appendChild(mk("p","hint","Quem abrir o link vê só os atalhos de bancada (para consultar) e as ferramentas. Não vê estoque, preços, OS, caixa nem atacado, e não consegue alterar nada. Cancele quando quiser."));
+ var x=mk("input","fld");x.placeholder="Nome do convidado (ex.: Técnico Pedro)";c.appendChild(x);var cr=mk("button","btn pri","Criar link de convite");c.appendChild(cr);var er=mk("p","gerr");c.appendChild(er);var box=mk("div");c.appendChild(box);
+ cr.onclick=function(){cr.disabled=true;rpc("criar_convite",{p_nome:x.value.trim()}).then(function(t){cr.disabled=false;x.value="";toast("Convite criado.");ld()},function(e){cr.disabled=false;er.textContent="Não deu certo: "+e.message})};
+ function ld(){SBC.from("convites").select("*").order("criado_em",{ascending:false}).then(function(r){box.innerHTML="";if(r.error){er.textContent="Não consegui carregar.";return}var L=r.data||[];if(!L.length){box.appendChild(mk("p","hint","Nenhum convite ainda."));return}
+   L.forEach(function(v){var cb=mk("div","cbox"),row=mk("div","ihist"),a=mk("div");a.appendChild(mk("b",0,v.nome||"Convidado"));a.appendChild(mk("div","hint","Criado em "+new Date(v.criado_em).toLocaleDateString("pt-BR")+" · "+(v.usos?v.usos+" acesso"+(v.usos>1?"s":"")+", último "+new Date(v.ultimo_uso).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"ainda não usado")));row.appendChild(a);var tg=mk("span","tag "+(v.revogado?"imp":"ok"),v.revogado?"Cancelado":"Ativo");tg.style.cssText="font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap;background:"+(v.revogado?"rgba(229,72,77,.15);color:#e5484d":"rgba(31,138,91,.15);color:var(--ok)");row.appendChild(tg);cb.appendChild(row);
+    if(!v.revogado){var ac=mk("div","acts");var cp=mk("button","btn","Copiar link"),wa=mk("a","btn","WhatsApp"),rv=mk("button","btn","Cancelar convite");cp.onclick=function(){copy(convLink(v.token),cp)};wa.href="https://wa.me/?text="+encodeURIComponent("Acesso de convidado à bancada e ferramentas da HBTECH: "+convLink(v.token));wa.target="_blank";wa.rel="noopener";
+     var arm=false;rv.onclick=function(){if(!arm){arm=true;rv.textContent="Toque de novo";setTimeout(function(){arm=false;rv.textContent="Cancelar convite"},3000);return}rpc("revogar_convite",{p_token:v.token}).then(function(){toast("Convite cancelado: o link parou de funcionar.");ld()})};ac.appendChild(cp);ac.appendChild(wa);ac.appendChild(rv);cb.appendChild(ac)}
+    box.appendChild(cb)})})}
+ ld()}
 /* pedidos */
 var TIPON={cancelar_venda:"Cancelar venda",editar:"Alterar dados",excluir:"Excluir"};var COLN={vend:"Venda",stock:"Peça do estoque",apar:"Aparelho",os:"OS",cob:"Cobrança"};
 function pedInit(){function ld(){var q=SBC.from("pedidos").select("*").order("created_at",{ascending:false}).limit(100);return q.then(function(r){if(r.error)return;PEDS=r.data||[];badge();if(ISA){PEDS.filter(function(p){return p.status==="pendente"}).reverse().forEach(qPed)}})}
@@ -3098,6 +3124,7 @@ function drawCaixaV(){var v=document.getElementById("caixa");v.innerHTML="";v.cl
 
 /* telas com limites para o vendedor */
 var _dS=drawStock;drawStock=function(){_dS();if(ISV)lockView(sv,"stock")};
+var _dB=drawBanc;drawBanc=function(){if(GUEST){if(BV.view==="manage")BV.view="models";BV.edit=false;BV.all=false}_dB();if(GUEST){var v=document.getElementById("banc");[].forEach.call(v.querySelectorAll("button"),function(b){if(/^(Editar|Apagar|Toque de novo|\+ Cadastrar|Mostrar só|\+ Adicionar)/.test((b.textContent||"").trim()))b.style.display="none"});[].forEach.call(v.querySelectorAll(".mrow"),function(r){if(/^\+ Adicionar/.test((r.textContent||"").trim()))r.style.display="none"})}};
 var _dA=drawAtac;drawAtac=function(){_dA();if(!ISV)return;var v=document.getElementById("atac");if(AT==="pecas"&&(ATV.pecas||"vend")==="est")lockView(v,"stock");else if(AT!=="pecas"&&ATV[AT]==="est")lockView(v,"apar",function(a){return a.marca===AT})};
 var _dC=drawCaixa;drawCaixa=function(){if(ISV)drawCaixaV();else _dC()};
 var _dO=drawOS;drawOS=function(){_dO();if(ISV)[].forEach.call(ov.querySelectorAll("button"),function(b){if(/^(Remover|Toque de novo)$/.test((b.textContent||"").trim()))b.style.display="none"})};
@@ -3109,6 +3136,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221080113 -->
+<!-- versao 20261221081433 -->
 </body>
 </html>
