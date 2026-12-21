@@ -410,7 +410,7 @@ function drawCaro(){var cv=document.getElementById("caro");cv.innerHTML="";var L
  cv.appendChild(rs)}
 /* atalhos de bancada */
 var DEF_BA=[{id:"pwr",o:0,ico:"⚡",t:"Power On sem botão",d:"Localize o sinal do botão lateral."},{id:"dfu",o:1,ico:"🔌",t:"Force DFU",d:"Localize o ponto de Force DFU."},{id:"eep",o:2,ico:"🧩",t:"Localizar EEPROM",d:"Encontre os CIs da lógica e de RF."}];
-var MODELOS=["iPhone 8","iPhone 8 Plus","iPhone X","iPhone XR","iPhone XS","iPhone XS Max","iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone SE 2020","iPhone 12 Mini","iPhone 12","iPhone 12 Pro","iPhone 12 Pro Max","iPhone 13 Mini","iPhone 13","iPhone 13 Pro","iPhone 13 Pro Max","iPhone SE 2022","iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max","iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max","iPhone 16e","iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 17","iPhone Air","iPhone 17 Pro","iPhone 17 Pro Max"];
+var MODELOS=["iPhone 8","iPhone 8 Plus","iPhone X","iPhone XR","iPhone XS","iPhone XS Max","iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone SE 2020","iPhone 12 Mini","iPhone 12","iPhone 12 Pro","iPhone 12 Pro Max","iPhone 13 Mini","iPhone 13","iPhone 13 Pro","iPhone 13 Pro Max","iPhone SE 2022","iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max","iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro (EUA)","iPhone 15 Pro Max","iPhone 15 Pro Max (EUA)","iPhone 16e","iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 17","iPhone Air","iPhone 17 Pro","iPhone 17 Pro Max"];
 var BATAL=null,BSOL=[];try{var b0=localStorage.getItem("pc_batal");if(b0)BATAL=JSON.parse(b0);var b1=localStorage.getItem("pc_bsol");if(b1)BSOL=JSON.parse(b1)||[]}catch(e){}
 var BV={view:"models",a:null,mod:null,edit:false,draft:null,act:0,z:1,q:""};
 function baList(){return BATAL||DEF_BA.map(function(x){return JSON.parse(JSON.stringify(x))})}
@@ -683,6 +683,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221015636 -->
+<!-- versao 20261221020312 -->
 </body>
 </html>
