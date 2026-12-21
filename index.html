@@ -2677,7 +2677,7 @@ var TDEF=[
  {k:"vibra",g:"Botões",t:"Vibração (motor Taptic)",d:"Mude a chave de silencioso ou use o botão de Ação: o aparelho tem que vibrar. Em Ajustes › Sons e Tato, toque em um toque para sentir."},
  {k:"carga",g:"Energia",t:"Carregamento",d:"Conecte o cabo: tem que aparecer o raio na bateria e o som de carga. Se o modelo tiver, teste também o carregador sem fio ou MagSafe."},
  {k:"bateria",g:"Energia",t:"Saúde da bateria",v:1,d:"Abra Ajustes › Bateria › Saúde e Carregamento. Anote a capacidade máxima (%) e, se aparecer, a contagem de ciclos (Ajustes › Geral › Sobre)."},
- {k:"pecas",g:"Peças",t:"Peças e histórico de serviço",d:"Abra Ajustes › Geral › Sobre › Peças e Histórico de Serviço (iOS 15.2 ou mais novo). Veja se aparece “Peça desconhecida” ou “Peça genuína da Apple” para tela, bateria e câmera."},
+ {k:"pecas",g:"Peças",t:"Peças e histórico de serviço",d:"Toque no botão para abrir Ajustes › Geral › Sobre e veja “Peças e Histórico de Serviço” (iOS 15.2 ou mais novo). Depois marque abaixo o que aparece para cada peça."},
  {k:"teclado",g:"Tela",t:"Teclado e digitação",a:1,d:"Digite no campo abaixo. Todas as teclas têm que responder."},
  {k:"brilho",g:"Tela",t:"Brilho e True Tone",d:"Na Central de Controle, mude o brilho do mínimo ao máximo. Se o modelo tiver, ligue e desligue o True Tone."}];
 function tNovo(){return {id:"ld"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),t:Date.now(),aparelho:tModelo(),ios:tIOS(),imei:"",cliente:"",os:"",tecnico:ME?(ME.nome||ME.email):"",tela:{w:screen.width,h:screen.height,d:window.devicePixelRatio||1},itens:TDEF.map(function(x){return {k:x.k,res:null,obs:"",val:""}}),pub:TSTPUB}}
@@ -2792,6 +2792,16 @@ var TRUN={
   c2.appendChild(mk("p","hint","Para o teste completo do NFC: com um cartão na Carteira, aproxime de uma maquininha (ela tem que reagir), ou encoste o topo do iPhone numa tag NFC com link: tem que aparecer uma notificação."));a.appendChild(c2);
   b3.onclick=function(){var AP=window.ApplePaySession;if(!AP){l2.textContent="O Apple Pay não está disponível nesta página. Abra o teste pelo Safari e tente de novo.";S("");return}
    try{var ok=AP.canMakePayments();st.nfc=!!ok;l2.textContent=ok?"✓ O iPhone informa que pode pagar por aproximação: o chip de NFC e o de segurança estão respondendo.":"✕ O iPhone informa que NÃO consegue fazer pagamentos por aproximação. Pode ser bloqueio de região/conta ou defeito no NFC: teste numa maquininha.";if(ok){S("✓ Apple Pay disponível.",true);fim()}else S("Apple Pay indisponível neste aparelho.",false)}catch(e){l2.textContent="Não consegui verificar ("+(e&&e.message||"erro")+").";}}},
+ pecas:function(a,S,R){var it=tItem("pecas");var go=mk("a","btn pri","⚙️ Abrir Ajustes › Geral › Sobre");go.href="App-prefs:General&path=About";a.appendChild(go);
+  var hp=mk("p","hint","Se o iPhone não abrir sozinho (ele costuma bloquear links para o Ajustes), abra o app Ajustes › Geral › Sobre e role até “Peças e Histórico de Serviço”. Se essa seção não aparecer, o aparelho nunca teve peça trocada registrada.");a.appendChild(hp);
+  var st={};try{st=JSON.parse(it.val2||"{}")}catch(e){}
+  var box=mk("div","cbox");box.appendChild(mk("b",0,"O que aparece para cada peça?"));a.appendChild(box);
+  var OPS=[["g","Genuína"],["d","Desconhecida"],["n","Não aparece"]];
+  ["Tela","Bateria","Câmera","Face ID / TrueDepth"].forEach(function(pc){var r=mk("div");r.style.margin="8px 0";r.appendChild(mk("div","hint",pc));var ch=mk("div","chips");OPS.forEach(function(o){var b=mk("button",0,o[1]);function pin(){var on=st[pc]===o[0];b.style.background=on?(o[0]==="d"?"#e5484d":o[0]==="g"?"var(--ok)":"var(--acc)"):"";b.style.color=on?"#fff":""}pin();b.onclick=function(){st[pc]=o[0];[].forEach.call(ch.children,function(x){x.style.background="";x.style.color=""});pin();sum()};ch.appendChild(b)});r.appendChild(ch);box.appendChild(r)});
+  function sum(){it.val2=JSON.stringify(st);var ks=Object.keys(st),des=ks.filter(function(k){return st[k]==="d"}),gen=ks.filter(function(k){return st[k]==="g"});
+   it.val=ks.length?(des.length?"desconhecida: "+des.join(", "):"")+(des.length&&gen.length?" · ":"")+(gen.length?"genuína: "+gen.join(", "):"")+(!des.length&&!gen.length?"sem peças trocadas":""):"";
+   if(des.length)S("⚠️ Peça desconhecida: "+des.join(", ")+". Foi trocada por peça não original ou sem calibração da Apple.",false);else if(ks.length)S("✓ Nenhuma peça desconhecida.",true)}
+  if(Object.keys(st).length)sum()},
  camtras:function(a,S,R){tCam(a,S,R,"environment")},
  camfront:function(a,S,R){tCam(a,S,R,"user")},
  flash:function(a,S,R){var b=mk("button","btn","Tentar acender pelo app");a.appendChild(b);b.onclick=function(){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){TSTREAMS.push(s);var tr=s.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(!cap.torch){S("O iOS não deixa o app acender a lanterna. Teste pela Central de Controle.");tr.stop();return}var on=false;b.textContent="Ligar / desligar lanterna";b.onclick=function(){on=!on;tr.applyConstraints({advanced:[{torch:on}]}).then(function(){if(on)R("ok","acendeu pelo app")},function(){S("Não consegui controlar a lanterna. Teste pela Central de Controle.")})};b.onclick()},function(){S("Sem permissão para a câmera.",false)})}},
@@ -3090,6 +3100,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221074904 -->
+<!-- versao 20261221075057 -->
 </body>
 </html>
