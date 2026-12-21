@@ -276,10 +276,11 @@ header .saved{font-size:11px;text-align:right;line-height:1.2}
 .tfull .tgridc{display:grid;position:absolute;inset:0}.tfull .tgridc div{border:1px solid #333;background:#111}.tfull .tgridc div.on{background:#1f8a5b}
 .tfull.multi{background:#111}.tfull .dot{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(91,75,245,.6);border:3px solid #fff;pointer-events:none}.tfull .tmc{position:absolute;top:40%;width:100%;text-align:center;color:#fff;font-size:22px;font-weight:700}
 #tester details.tdet{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}#tester details.tdet summary{font-weight:600;font-size:15px;cursor:pointer}
+header .hdinfo{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}header .hdinfo .saved{margin-left:0}header .credit{font-size:11px;color:var(--mute);white-space:nowrap}
 </style>
 </head>
 <body>
-<header><h1 class="brand"><img src="logo-hbtech.png" alt="HBTECH" width="131" height="40"></h1><span id="saved" class="saved"></span></header>
+<header><h1 class="brand"><img src="logo-hbtech.png" alt="HBTECH" width="131" height="40"></h1><div class="hdinfo"><small class="credit">Criador: João Victor Camelo</small><span id="saved" class="saved"></span></div></header>
 <nav><button id="t1" aria-pressed="true"><i>🎤</i>Orçar</button><button id="t3" aria-pressed="false"><i>📦</i>Estoque</button><button id="t5" aria-pressed="false"><i>💬</i>Tá caro</button><button id="t9" aria-pressed="false"><i>🧰</i>Ferramentas</button><button id="t4" aria-pressed="false"><i>📋</i>OS</button><button id="t7" aria-pressed="false"><i>💰</i>Caixa</button><button id="t8" aria-pressed="false"><i>🏬</i>Atacado</button></nav>
 <main id="m1"><div class="home"><div class="hero"><h2>Orçamento por áudio</h2><p>Fale o serviço. O preço sai do seu estoque.</p><button class="mic" id="mic" aria-label="Falar o serviço">🎤</button><div class="ex">“Troca de tela do A54 pro João”</div></div>
 <div class="bar"><input id="inp" placeholder="Ou escreva o serviço" autocomplete="off"><button class="send" id="go">Montar</button></div><div id="chat" aria-live="polite"></div>
@@ -3106,6 +3107,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221075248 -->
+<!-- versao 20261221075956 -->
 </body>
 </html>
