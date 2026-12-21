@@ -98,6 +98,7 @@ nav button{font-size:13px;padding:9px 2px}
 #sheet .it .nm{grid-column:1/4}#sheet .it .acts{grid-column:1/4;margin-top:0}
 #sheet .pg{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
 #sheet .sum .ln{font-size:14px}
+#caixa label.btn{color:var(--ink);font-size:14px;font-weight:600;display:inline-block;margin:0}
 .sig{width:100%;height:160px;background:#fff;border-radius:12px;border:1px solid var(--line);touch-action:none;display:block}
 .emp img.prev{max-width:160px;max-height:90px;border-radius:8px;display:block;margin:6px 0;background:#fff}
 #banc{display:none;flex:1;overflow-y:auto;padding:4px 16px 24px}
@@ -643,12 +644,18 @@ function drawEmp(v){var E=emp(),g=mk("div","cbox emp");g.appendChild(mk("h3",0,"
  var ll=mk("label","btn",E.logo?"Trocar logo":"Escolher logo"),li=mk("input");li.type="file";li.accept="image/*";li.hidden=true;ll.appendChild(li);li.onchange=function(){var f=li.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im2=new Image();im2.onload=function(){var k=Math.min(1,500/Math.max(im2.width,im2.height)),c=document.createElement("canvas");c.width=Math.round(im2.width*k);c.height=Math.round(im2.height*k);var cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im2,0,0,c.width,c.height);E.logo=c.toDataURL("image/jpeg",0.85);saveE();drawCaixa()};im2.src=rd.result};rd.readAsDataURL(f)};g.appendChild(ll);
  g.appendChild(mk("div","secl","TÉCNICO RESPONSÁVEL"));g.appendChild(F("Nome do técnico","tecnico","Seu nome"));
  g.appendChild(mk("label",0,"Assinatura (desenhe com o dedo)"));var cv=mk("canvas","sig");cv.width=900;cv.height=240;g.appendChild(cv);var cx2=cv.getContext("2d");
- if(E.assin){var si=new Image();si.onload=function(){cx2.drawImage(si,0,0,cv.width,cv.height)};si.src=E.assin}
+ function showSig(){cx2.clearRect(0,0,cv.width,cv.height);if(!E.assin)return;var si=new Image();si.onload=function(){var r=Math.min(cv.width/si.width,cv.height/si.height),w=si.width*r,h=si.height*r;cx2.drawImage(si,(cv.width-w)/2,(cv.height-h)/2,w,h)};si.src=E.assin}showSig();
  var drawing=false,dirty=false;function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
  cv.addEventListener("pointerdown",function(e){drawing=true;dirty=true;cv.setPointerCapture(e.pointerId);var p=pos(e);cx2.beginPath();cx2.moveTo(p[0],p[1]);cx2.lineWidth=5;cx2.lineCap="round";cx2.lineJoin="round";cx2.strokeStyle="#111"});
  cv.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);cx2.lineTo(p[0],p[1]);cx2.stroke()});
  function end(){if(!drawing)return;drawing=false;E.assin=cv.toDataURL("image/png");saveE()}cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
- var ac=mk("div","acts"),cl=mk("button","btn","Limpar assinatura");cl.onclick=function(){cx2.clearRect(0,0,cv.width,cv.height);E.assin="";saveE()};ac.appendChild(cl);g.appendChild(ac);
+ var ac=mk("div","acts"),cl=mk("button","btn","Limpar assinatura");cl.onclick=function(){cx2.clearRect(0,0,cv.width,cv.height);E.assin="";saveE()};
+ var up=mk("label","btn","Usar foto da assinatura"),ui=mk("input");ui.type="file";ui.accept="image/*";ui.hidden=true;up.appendChild(ui);
+ ui.onchange=function(){var f=ui.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1200/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k),c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);var d=x.getImageData(0,0,W,H),a=d.data,minX=W,minY=H,maxX=0,maxY=0;
+  for(var i=0;i<a.length;i+=4){var l=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2],al=l>170?0:Math.min(255,Math.round((170-l)*2.2));a[i]=a[i+1]=a[i+2]=20;a[i+3]=al;if(al>40){var p=i/4,px=p%W,py=(p/W)|0;if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py}}
+  x.putImageData(d,0,0);if(maxX<=minX){E.assin=c.toDataURL("image/png")}else{var pd=10,cw=maxX-minX+pd*2,chh=maxY-minY+pd*2,c2=document.createElement("canvas");c2.width=cw;c2.height=chh;c2.getContext("2d").drawImage(c,minX-pd,minY-pd,cw,chh,0,0,cw,chh);E.assin=c2.toDataURL("image/png")}saveE();showSig()};im.src=rd.result};rd.readAsDataURL(f);ui.value=""};
+ var gn=mk("button","btn","Gerar com meu nome");gn.onclick=function(){var nmx=(E.tecnico||"").trim();if(!nmx){gn.textContent="Preencha o nome do técnico";setTimeout(function(){gn.textContent="Gerar com meu nome"},2500);return}var c=document.createElement("canvas");c.width=900;c.height=240;var x=c.getContext("2d"),fs=120;do{x.font="italic "+fs+"px 'Snell Roundhand','Brush Script MT','Segoe Script',cursive";fs-=6}while(x.measureText(nmx).width>840&&fs>30);x.fillStyle="#14213d";x.textBaseline="middle";x.fillText(nmx,(900-x.measureText(nmx).width)/2,125);E.assin=c.toDataURL("image/png");saveE();showSig()};
+ ac.appendChild(up);ac.appendChild(gn);ac.appendChild(cl);g.appendChild(ac);g.appendChild(mk("p","hint","Desenhe com o dedo, use a foto da sua assinatura no papel (o fundo branco é removido) ou gere uma assinatura com o seu nome."));
  v.appendChild(g)}
 /* PDF */
 function loadImg(src){return new Promise(function(res){if(!src)return res(null);var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
@@ -891,6 +898,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221025127 -->
+<!-- versao 20261221025600 -->
 </body>
 </html>
