@@ -432,10 +432,11 @@ function drawBanc(){var v=document.getElementById("banc");v.innerHTML="";
   var list=mk("div");v.appendChild(list);
   var extra=[];S.forEach(function(e){if(e.modelo&&/iphone/i.test(e.modelo))extra.push(e.modelo)});BSOL.forEach(function(x){if(x.a===a.id)extra.push(x.mod)});(BV.extra||[]).forEach(function(x){extra.push(x)});
   var all=MODELOS.slice();extra.forEach(function(x){if(!all.some(function(y){return nm(y)===nm(x)}))all.push(x)});
-  function fill(){list.innerHTML="";var q=nm(sq.value);var shown=all.filter(function(m){return !q||nm(m).indexOf(q)>-1});
+  function fill(){list.innerHTML="";var q=nm(sq.value);var shown=all.filter(function(m){return !q||nm(m).indexOf(q)>-1});if(!q&&!BV.all)shown=shown.filter(function(m){return solOf(a.id,m)});if(!q&&!BV.all&&!shown.length)list.appendChild(mk("p","hint","Nenhum modelo cadastrado ainda neste atalho."));
    shown.forEach(function(m){var r=mk("button","mrow");r.appendChild(mk("span",0,m));if(solOf(a.id,m))r.appendChild(mk("span","tag","✓ cadastrado"));r.appendChild(mk("span","chev","›"));r.onclick=function(){BV.view="sol";BV.mod=m;BV.edit=!solOf(a.id,m);BV.draft=null;BV.z=1;BV.q=sq.value;drawBanc();document.getElementById("banc").scrollTop=0};list.appendChild(r)});
    if(q&&!shown.length){var ad=mk("button","mrow");ad.appendChild(mk("span",0,"+ Adicionar “"+sq.value.trim()+"”"));ad.onclick=function(){BV.extra=(BV.extra||[]).concat([sq.value.trim()]);BV.view="sol";BV.mod=sq.value.trim();BV.edit=true;BV.draft=null;drawBanc()};list.appendChild(ad)}}
-  sq.oninput=function(){BV.q=sq.value;fill()};fill();return}
+  sq.oninput=function(){BV.q=sq.value;fill()};fill();
+  var tg=mk("button","btn",BV.all?"Mostrar só os cadastrados":"+ Cadastrar outro modelo (ver todos)");tg.style.marginTop="12px";tg.onclick=function(){BV.all=!BV.all;drawBanc()};v.appendChild(tg);return}
  // solução
  var sol=solOf(a.id,BV.mod);
  if(BV.edit)return drawBEdit(v,a,sol);
@@ -683,6 +684,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221020312 -->
+<!-- versao 20261221021148 -->
 </body>
 </html>
