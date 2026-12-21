@@ -3,3 +3,5 @@
 -- criar_convite(p_nome) -> token  (admin)
 -- revogar_convite(p_token)        (admin)
 -- convite_dados(p_token) -> {nome, batal, bsol, emp{nome,logo,tel}}  (anônimo; só atalhos de bancada)
+-- convite_tabelas(p_token) -> {stock, apar, emp, at}  (anônimo)
+--   só itens que entram na tabela (preço > 0 e marcado/ com estoque); sem custo, quantidade ou IMEI

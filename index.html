@@ -2383,13 +2383,14 @@ function luhnOk(d){if(!/^\d{15}$/.test(d))return false;var s=0;for(var i=0;i<15;
 function drawFerr(){var v=document.getElementById("ferr");v.innerHTML="";
  if(FT==="imei")return drawImei(v);
  if(FT==="envio"&&GUEST)FT=null;
+ if(FT==="gtab"&&GUEST)return drawGTab(v);
  if(FT==="esim")return drawEsim(v);
  if(FT==="envio")return drawEnvio(v);
  if(FT==="dolar")return drawDolar(v);
  if(FT==="busca")return drawBusca(v);
  if(FT==="testador")return drawTestador(v);
  v.appendChild(mk("h2",0,"Ferramentas"));
- [["📱","Testador de iPhone","Tela, som, câmeras, sensores, conexões, botões e bateria, com laudo",function(){FT="testador";drawFerr();v.scrollTop=0}],["🛒","Buscador de preços","Procura o produto nos principais sites, do menor preço",function(){FT="busca";drawFerr();v.scrollTop=0}],["💵","Cotação do dólar","Dólar comercial e turismo, atualizando sozinho",function(){FT="dolar";drawFerr();v.scrollTop=0}],["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],].concat(GUEST?[]:[["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}]]).concat([["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]]).forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
+ [["📱","Testador de iPhone","Tela, som, câmeras, sensores, conexões, botões e bateria, com laudo",function(){FT="testador";drawFerr();v.scrollTop=0}],["🛒","Buscador de preços","Procura o produto nos principais sites, do menor preço",function(){FT="busca";drawFerr();v.scrollTop=0}],["💵","Cotação do dólar","Dólar comercial e turismo, atualizando sozinho",function(){FT="dolar";drawFerr();v.scrollTop=0}],["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],].concat(GUEST?[["📄","Tabelas de atacado","Peças, iPhones e Xiaomi em PDF, sempre atualizadas",function(){FT="gtab";drawFerr();v.scrollTop=0}]]:[["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}]]).concat([["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]]).forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
  v.appendChild(mk("p","hint","Novas ferramentas vão aparecer aqui."))}
 function drawImei(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Consulta de IMEI");h.appendChild(mk("small",0,"Restrição por roubo, furto ou extravio (Anatel)"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder="Digite os 15 números do IMEI";x.value=IMV;v.appendChild(x);
@@ -2653,6 +2654,20 @@ function c128img(img){var W=img.naturalWidth||img.width,H=img.naturalHeight||img
   for(var s0=0;s0<2;s0++){c128row(s0?runs.slice(1):runs).forEach(function(t){found[t]=(found[t]||0)+1})}}
  return Object.keys(found).filter(function(k){return found[k]>=2})}
 
+/* convidado: tabelas de atacado em PDF */
+var GTAB={at:null,ok:false,err:false,tm:null,files:{}};
+function gtabLoad(){if(!GUEST||!SBC)return Promise.resolve();return SBC.rpc("convite_tabelas",{p_token:GUEST.tok}).then(function(r){if(r.error){GTAB.err=true;if(/convite_invalido/.test(r.error.message||""))gate("msg","Este convite não é válido ou foi cancelado. Peça um novo link para a HBTECH.");return}var d=r.data||{};
+  var mud=GTAB.at!==d.at;S=d.stock||[];APAR=d.apar||[];EMP=Object.assign({},EMP||{},d.emp||{});GTAB.at=d.at;GTAB.ok=true;GTAB.err=false;if(mud)GTAB.files={}},function(){GTAB.err=true})}
+function drawGTab(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;clearInterval(GTAB.tm);drawFerr()};var h=mk("h2",0,"Tabelas de atacado");h.appendChild(mk("small",0,"Sempre com os preços de agora da HBTECH"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
+ var st=mk("p","hint");v.appendChild(st);var box=mk("div");v.appendChild(box);
+ function paint(){box.innerHTML="";if(!GTAB.ok){st.textContent=GTAB.err?"Sem conexão agora. Tente de novo em instantes.":"Carregando tabelas…";return}
+  var dd=new Date(GTAB.at);st.textContent="Atualizada "+(GTAB.at&&!isNaN(dd)?"em "+dd.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"agora")+(GTAB.err?" · sem conexão, mostrando a última":"");
+  TABS.forEach(function(t){var n=tabRows(t[0]).reduce(function(a,x){return a+x.items.length},0),b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,t[0]==="pecas"?"🔧":"📱"));d.appendChild(mk("b",0,t[1]));var sm=mk("small",0,n?n+" ite"+(n===1?"m":"ns")+" · toque para abrir o PDF":"Sem itens no momento");d.appendChild(sm);b.appendChild(d);b.appendChild(mk("span","chev","›"));
+   if(!n)b.disabled=true;b.onclick=function(){var f=GTAB.files[t[0]];if(f){sharePDF(f,f.name);return}sm.textContent="Gerando PDF…";b.disabled=true;
+    tabPDF(t[0]).then(function(f){b.disabled=false;if(!f){sm.textContent="Sem itens no momento";return}GTAB.files[t[0]]=f;sm.textContent="PDF pronto · toque de novo para compartilhar";sharePDF(f,f.name)},function(){b.disabled=false;sm.textContent="Não consegui gerar. Tente de novo."})};box.appendChild(b)});
+  box.appendChild(mk("p","hint","Os preços acompanham o estoque da loja: quando a HBTECH atualiza, o PDF já sai com os valores novos."))}
+ paint();clearInterval(GTAB.tm);function upd(){var a=GTAB.at,o=GTAB.ok;gtabLoad().then(function(){if(FT==="gtab"&&document.body.contains(box)&&(a!==GTAB.at||o!==GTAB.ok||GTAB.err))paint()})}upd();GTAB.tm=setInterval(function(){if(FT!=="gtab"||!document.body.contains(box)){clearInterval(GTAB.tm);return}if(!document.hidden)upd()},30000)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&GUEST&&FT==="gtab"&&CUR===9)gtabLoad().then(function(){drawFerr()})});
 /* ===== convidado: só bancada e ferramentas ===== */
 var GUEST=null;
 function startGuest(tok){CWAIT=false;document.body.classList.add("guest");guestUI();
@@ -3136,6 +3151,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221081433 -->
+<!-- versao 20261221082134 -->
 </body>
 </html>
