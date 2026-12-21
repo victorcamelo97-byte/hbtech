@@ -224,27 +224,36 @@ function caro(){var msg="Entendo! Consigo baixar o valor usando uma peça de 1ª
  var ac=document.createElement("div");ac.className="acts";var a=document.createElement("a");a.className="pri";a.target="_blank";a.rel="noopener";a.href="https://wa.me/?text="+encodeURIComponent(msg);a.textContent="Enviar no WhatsApp";
  var c=document.createElement("button");c.className="btn";c.textContent="Copiar";c.onclick=function(){copy(msg,c)};ac.appendChild(a);ac.appendChild(c);card.appendChild(ac);chat.appendChild(card);chat.scrollTop=chat.scrollHeight}
 /* voz */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,DICT=null,VON=false,VTXT="",VFIN="",VTO=0,mic=document.getElementById("mic"),hex=document.querySelector(".hero .ex"),HEX0=hex?hex.textContent:"";
-var SRBAD=false;try{SRBAD=localStorage.getItem("pc_srbad")==="1"}catch(e){}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,DICT=null,VON=false,VTXT="",VFIN="",VTO=0,VSTOP=0,VSTART=0,mic=document.getElementById("mic"),hex=document.querySelector(".hero .ex"),HEX0=hex?hex.textContent:"";
+try{localStorage.removeItem("pc_srbad")}catch(e){}
 try{if(window.claude&&claude.use)claude.use("dictation").then(function(d){DICT=d},function(){})}catch(e){}
 function vshow(t,live){if(!hex)return;hex.textContent=t;hex.style.fontStyle=live?"italic":"";hex.style.background=live?"rgba(255,255,255,.18)":""}
+function vtip(t,ms){vshow(t,false);clearTimeout(vtip._t);vtip._t=setTimeout(function(){if(!VON)vshow(HEX0,false)},ms||6000)}
 function von(){VON=true;VTXT="";VFIN="";mic.classList.add("on");mic.setAttribute("aria-label","Parar e montar");vshow("Ouvindo… fale o serviço. Toque de novo para parar.",true);clearTimeout(VTO);VTO=setTimeout(vstop,15000)}
-function voff(){VON=false;clearTimeout(VTO);mic.classList.remove("on");mic.setAttribute("aria-label","Falar o serviço")}
-function vdone(){var t=(VFIN+" "+VTXT).replace(/\s+/g," ").trim();voff();vshow(HEX0,false);if(t){inp.value=t;send()}}
-function vstop(){if(DICT&&DICT.active&&DICT.active()){DICT.stop().then(vdone,vdone);return}if(rec){try{rec.stop()}catch(e){vdone()}}else vdone()}
-function kbd(msg){voff();inp.focus();vshow(msg||"Toque no 🎤 do teclado, fale o serviço e depois toque em Montar.",true);setTimeout(function(){vshow(HEX0,false)},9000)}
+function voff(){VON=false;clearTimeout(VTO);clearTimeout(VSTOP);clearTimeout(VSTART);mic.classList.remove("on");mic.setAttribute("aria-label","Falar o serviço")}
+function vkill(){var r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch(e){}}}
+function vdone(){var t=(VFIN+" "+VTXT).replace(/\s+/g," ").trim();voff();vkill();vshow(HEX0,false);if(t){inp.value=t;send()}}
+function vstop(){if(DICT&&DICT.active&&DICT.active()){DICT.stop().then(vdone,vdone);return}
+ if(rec){try{rec.stop()}catch(e){}clearTimeout(VSTOP);VSTOP=setTimeout(vdone,1500)}else vdone()}
+function kbd(msg){voff();vkill();inp.focus();vtip(msg||"Toque no 🎤 do teclado, fale o serviço e depois toque em Montar.",9000)}
 mic.onclick=function(){
  if(VON){vstop();return}
  if(DICT){var p0=DICT.start();von();
   if(!DICT._hb){DICT._hb=1;DICT.onPartial(function(e){VTXT=e.text;vshow(VFIN+" "+e.text,true)});DICT.onFinal(function(e){VFIN=(VFIN+" "+e.text).trim();VTXT="";vshow(VFIN,true);clearTimeout(VTO);VTO=setTimeout(vstop,1800)})}
-  p0.catch(function(e){var c=e&&e.code;voff();if(c==="not_granted"||c==="unavailable"){DICT=null;kbd("Microfone bloqueado aqui. Toque no 🎤 do teclado para ditar.")}else if(c!=="stopped")vshow("Não consegui ouvir. Toque no microfone e tente de novo.",false)});return}
- if(!SR||SRBAD){kbd();return}
- try{rec=new SR()}catch(e){kbd();return}
- rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
- rec.onresult=function(e){var f="",it="";for(var i=0;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)f+=r[0].transcript+" ";else it+=r[0].transcript}VFIN=f.trim();VTXT=it;vshow((VFIN+" "+VTXT).trim()||"Ouvindo…",true)};
- rec.onerror=function(e){var c=e.error;if(c==="service-not-allowed"||c==="not-allowed"||c==="audio-capture"){if(c==="service-not-allowed"){SRBAD=true;try{localStorage.setItem("pc_srbad","1")}catch(x){}}rec=null;voff();vshow("O microfone do app não está liberado aqui. Toque na caixa “Ou escreva o serviço” e use o 🎤 do teclado.",false);return}if(c==="no-speech"){VTXT="";VFIN=""}};
- rec.onend=function(){var had=(VFIN+VTXT).trim();rec=null;if(!VON)return;if(had)vdone();else{voff();vshow("Não ouvi nada. Toque no microfone e fale logo em seguida.",false);setTimeout(function(){vshow(HEX0,false)},4000)}};
- try{rec.start();von()}catch(e){rec=null;kbd()}};
+  p0.catch(function(e){var c=e&&e.code;voff();if(c==="not_granted"||c==="unavailable"){DICT=null;kbd("Microfone bloqueado aqui. Toque no 🎤 do teclado para ditar.")}else if(c!=="stopped")vtip("Não consegui ouvir. Toque no microfone e tente de novo.")});return}
+ if(!SR){kbd();return}
+ vkill();
+ var r;try{r=new SR()}catch(e){kbd();return}
+ rec=r;var started=false;
+ r.lang="pt-BR";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.onstart=function(){started=true;clearTimeout(VSTART)};
+ r.onresult=function(e){started=true;var f="",it="";for(var i=0;i<e.results.length;i++){var x=e.results[i];if(x.isFinal)f+=x[0].transcript+" ";else it+=x[0].transcript}VFIN=f.trim();VTXT=it;vshow((VFIN+" "+VTXT).trim()||"Ouvindo…",true);if((VFIN+VTXT).trim()){clearTimeout(VTO);VTO=setTimeout(vstop,2000)}};
+ r.onerror=function(e){if(rec!==r)return;var c=e.error;
+  if(c==="service-not-allowed"||c==="not-allowed"){voff();vkill();vtip("O iPhone não liberou o microfone desta vez. Toque de novo e escolha Permitir, ou toque na caixa abaixo e use o 🎤 do teclado.",9000);return}
+  if(c==="audio-capture"){voff();vkill();vtip("O microfone está em uso por outro app. Feche-o e toque de novo.");return}
+  if(c==="no-speech"){VTXT="";VFIN=""}};
+ r.onend=function(){if(rec!==r)return;clearTimeout(VSTOP);var had=(VFIN+VTXT).trim();if(!VON){vkill();return}if(had)vdone();else{voff();vkill();vtip("Não ouvi nada. Toque no microfone e fale logo em seguida.",4000)}};
+ try{r.start();von();VSTART=setTimeout(function(){if(rec===r&&!started){voff();vkill();vtip("O microfone não respondeu. Toque de novo.",5000)}},4000)}catch(e){vkill();kbd()}};
 /* home */
 var SH={tela:"Tela",bateria:"Bateria",dock:"Conector",camera:"Câmera",tampa:"Tampa",placa:"Placa",software:"Software",som:"Som",swap:"Swap",faceid:"Face ID",outro:"Outras"};
 function chipsRow(){var r=mk("div","chips");[["","Todos"]].concat(Object.keys(DEF).map(function(k){return [k,SH[k]||DEF[k].nome]})).concat([["outro","Outras"]]).forEach(function(x){var b=mk("button",0,x[1]);if((FS||"")===x[0]){b.style.background="var(--acc)";b.style.color="var(--accink)"}b.onclick=function(){FS=x[0];drawStock()};r.appendChild(b)});return r}
@@ -461,6 +470,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221005348 -->
+<!-- versao 20261221010823 -->
 </body>
 </html>
