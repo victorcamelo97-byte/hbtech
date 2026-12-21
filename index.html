@@ -2468,13 +2468,13 @@ function tPlanApar(kind,items){var plan=[];items.forEach(function(it){var t=it.t
   if(!/^(iphone|redmi|poco|xiaomi|mi)\b/i.test(modelo))modelo=(kind==="iphone"?"iPhone ":"")+modelo;
   var C=APAR.filter(function(a){return a.marca===kind&&nm(a.modelo)===nm(modelo)&&nm(a.mem)===nm(mem)&&(!it.cond||(a.cond||"Seminovo")===it.cond)});
   if(cor){var C2=C.filter(function(a){return nm(a.cor)===nm(cor)});if(C2.length)C=C2;else C=C.filter(function(a){return !a.cor})}
-  if(C.length){C.forEach(function(a){plan.push({tipo:(+a.preco||0)===it.v?"same":"upd",ref:a,lab:a.modelo+" "+a.mem+(a.cor?" · "+a.cor:"")+" ("+(a.cond||"Seminovo")+")",de:+a.preco||0,para:it.v})})}
+  if(C.length){C.forEach(function(a){plan.push({tipo:(+a.preco||0)===it.v?"same":"upd",rid:iid(a),ref:a,lab:a.modelo+" "+a.mem+(a.cor?" · "+a.cor:"")+" ("+(a.cond||"Seminovo")+")",de:+a.preco||0,para:it.v})})}
   else plan.push({tipo:"new",novo:{id:"ap"+Date.now()+"-"+Math.floor(Math.random()*1e6),marca:kind,modelo:modelo,mem:mem||"128GB",cor:cor,cond:it.cond||"Seminovo",preco:it.v,custo:0,qtd:0},lab:modelo+" "+(mem||"?")+(cor?" · "+cor:"")+" ("+(it.cond||"Seminovo")+")",para:it.v})});return plan}
 function tPlanPecas(items){var plan=[];items.forEach(function(it){var t=it.txt+" "+it.extra,n=nm(t),sid="";Object.keys(DEF).some(function(k){if(DEF[k].kw.test(t)){sid=k;return true}});
   var C=S.filter(function(e){return sid?e.sid===sid:(e.sid==="outro"&&n.indexOf(nm(e.nome))>-1)});
   var best=-1;C.forEach(function(e){var L=e.modelo?(n.indexOf(nm(e.modelo))>-1?nm(e.modelo).length:-1):0;if(L>best)best=L});C=C.filter(function(e){var L=e.modelo?(n.indexOf(nm(e.modelo))>-1?nm(e.modelo).length:-1):0;return best>=0&&L===best});
   var V=C.filter(function(e){return e.vari&&e.vari!=="Padrão"&&n.indexOf(nm(e.vari))>-1});if(V.length)C=V;else if(C.some(function(e){return e.vari&&e.vari!=="Padrão"})){var P0=C.filter(function(e){return !e.vari||e.vari==="Padrão"});if(!P0.length){plan.push({tipo:"amb",lab:it.txt+" ("+brl(it.v)+"): diga a variação ("+C.map(function(e){return e.vari}).join(", ")+")"});return}C=P0}
-  if(C.length){C.forEach(function(e){plan.push({tipo:(+e.peca||0)===it.v?"same":"upd",ref:e,lab:(e.modelo||"Todos os modelos")+" · "+e.nome+(e.vari&&e.vari!=="Padrão"?" · "+e.vari:""),de:+e.peca||0,para:it.v})})}
+  if(C.length){C.forEach(function(e){plan.push({tipo:(+e.peca||0)===it.v?"same":"upd",rid:iid(e),ref:e,lab:(e.modelo||"Todos os modelos")+" · "+e.nome+(e.vari&&e.vari!=="Padrão"?" · "+e.vari:""),de:+e.peca||0,para:it.v})})}
   else{var mm=t.match(/(iphone\s*(?:\d+|se|x[rs]?)\s*(?:pro\s*max|pro|plus|mini|max|e)?|redmi\s*(?:note\s*)?\d+\w*(?:\s*pro\+?)?|poco\s*[a-z]\d+\w*(?:\s*pro)?)/i),modelo=mm?tPretty(mm[1]):"",nome=sid?DEF[sid].nome:tPretty(t.replace(mm?mm[0]:"","").trim()||it.txt);
    plan.push({tipo:"new",novo:{id:Date.now()+Math.random(),modelo:modelo,sid:sid||"outro",nome:nome,vari:"Padrão",qtd:0,custo:0,peca:it.v,mo:0},lab:(modelo||"Todos os modelos")+" · "+nome,para:it.v})}});return plan}
 var TNK="iphone",TNTXT="",TNPLAN=null;
@@ -2482,19 +2482,21 @@ function drawTabNova(v){var c=mk("div","cbox");c.appendChild(mk("h3",0,"Lançar 
  var sg=mk("div","seg");sg.style.cssText="display:flex;margin:8px 0";TABS.forEach(function(t){var b=mk("button",0,t[1]);b.style.flex="1";b.setAttribute("aria-pressed",String(TNK===t[0]));b.onclick=function(){TNK=t[0];TNPLAN=null;drawFerr()};sg.appendChild(b)});c.appendChild(sg);
  var ta=mk("textarea","fld");ta.rows=7;ta.style.fontSize="14px";ta.style.letterSpacing="0";ta.placeholder=TNK==="pecas"?"Ex.:\nBateria iPhone 11 - R$ 150\nTela iPhone 13 OLED R$ 550":"Ex.:\nSEMINOVOS\niPhone 13 128GB Azul R$ 2.600\niPhone 14 128GB - 3100\nNOVOS LACRADOS\niPhone 16 Pro 256GB R$ 7.200";ta.value=TNTXT;ta.oninput=function(){TNTXT=ta.value;TNPLAN=null};c.appendChild(ta);
  var rd=mk("button","btn","Ler tabela e conferir");c.appendChild(rd);var pv=mk("div");c.appendChild(pv);
- rd.onclick=function(){var r=tParse(ta.value);var P=TNK==="pecas"?tPlanPecas(r.items):tPlanApar(TNK,r.items),seen=[];for(var i=P.length-1;i>=0;i--){if(P[i].ref){if(seen.indexOf(P[i].ref)>-1){P.splice(i,1);continue}seen.push(P[i].ref)}}TNPLAN={plan:P,bad:r.bad,k:TNK};show()};
- function show(){pv.innerHTML="";if(!TNPLAN)return;var P=TNPLAN.plan,up=P.filter(function(x){return x.tipo==="upd"}),nw=P.filter(function(x){return x.tipo==="new"}),sm=P.filter(function(x){return x.tipo==="same"});
+ rd.onclick=function(){var r=tParse(ta.value);var P=TNK==="pecas"?tPlanPecas(r.items):tPlanApar(TNK,r.items),seen=[];for(var i=P.length-1;i>=0;i--){if(P[i].rid){if(seen.indexOf(P[i].rid)>-1){P.splice(i,1);continue}seen.push(P[i].rid)}}TNPLAN={plan:P,bad:r.bad,k:TNK,n:r.items.length};show()};
+ function tList(k){return k==="pecas"?S:APAR.filter(function(a){return a.marca===k})}
+ function show(){pv.innerHTML="";if(!TNPLAN)return;var P=TNPLAN.plan;P.forEach(function(x){if(x.rid)x.ref=tList(TNPLAN.k).filter(function(e){return iid(e)===x.rid})[0]||null});P=TNPLAN.plan=P.filter(function(x){return !x.rid||x.ref});var up=P.filter(function(x){return x.tipo==="upd"}),nw=P.filter(function(x){return x.tipo==="new"}),sm=P.filter(function(x){return x.tipo==="same"});
   if(!P.length&&!TNPLAN.bad.length){pv.appendChild(mk("p","gerr","Não encontrei nenhum preço. Confira se cada linha tem o valor (ex.: R$ 2.600)."));return}
   function grp(t,L,fmt){if(!L.length)return;pv.appendChild(mk("div","secl",t+" ("+L.length+")"));L.forEach(function(x){var lb=mk("label",0),ck=mk("input");ck.type="checkbox";ck.checked=x.on!==false;ck.onchange=function(){x.on=ck.checked;cnt()};lb.appendChild(ck);lb.appendChild(document.createTextNode(" "+x.lab+": "+fmt(x)));lb.style.cssText="display:block;font-size:14px;margin:6px 0;color:var(--ink)";pv.appendChild(lb)})}
+  pv.appendChild(mk("p","hint","Li "+TNPLAN.n+" ite"+(TNPLAN.n===1?"m":"ns")+" na lista."));
   grp("PREÇO MUDA",up,function(x){return brl(x.de)+" → "+brl(x.para)});grp("NOVOS: ENTRAM NO PDF E NO ESTOQUE (QUANTIDADE 0)",nw,function(x){return brl(x.para)});
   if(sm.length)pv.appendChild(mk("p","hint",sm.length+" ite"+(sm.length===1?"m":"ns")+" já estava"+(sm.length===1?"":"m")+" com o mesmo preço."));
   var am=P.filter(function(x){return x.tipo==="amb"});if(am.length)pv.appendChild(mk("p","gerr","Faltou a variação: "+am.map(function(x){return x.lab}).join(" | ")));
   if(TNPLAN.bad.length)pv.appendChild(mk("p","hint","Não entendi estas linhas: "+TNPLAN.bad.join(" | ")));
-  var refs=P.filter(function(x){return x.ref}).map(function(x){return x.ref}),fora=(TNPLAN.k==="pecas"?S:APAR.filter(function(a){return a.marca===TNPLAN.k})).filter(function(e){return naTab(e)&&refs.indexOf(e)<0});
+  var refs=P.filter(function(x){return x.rid}).map(function(x){return x.rid}),fora=tList(TNPLAN.k).filter(function(e){return naTab(e)&&refs.indexOf(iid(e))<0});
   if(fora.length){pv.appendChild(mk("div","secl","SAEM DO PDF, NÃO ESTÃO NA LISTA ("+fora.length+")"));pv.appendChild(mk("p","hint",fora.map(function(e){return TNPLAN.k==="pecas"?(e.modelo||"Todos os modelos")+" · "+e.nome+(e.vari&&e.vari!=="Padrão"?" · "+e.vari:""):e.modelo+" "+e.mem+(e.cor?" · "+e.cor:"")}).join(" | ")+". Continuam no estoque, só não vão na tabela."))}
   var ap=mk("button","btn pri","");pv.appendChild(ap);function cnt(){var n=up.concat(nw).filter(function(x){return x.on!==false}).length;ap.textContent=n?"Aplicar "+n+" alteraç"+(n===1?"ão":"ões")+(fora.length?" e atualizar a lista do PDF":""):fora.length?"Atualizar a lista do PDF":"Nada para aplicar";ap.disabled=!n&&!fora.length}cnt();
-  ap.onclick=function(){var k=TNPLAN.k,n=0;up.forEach(function(x){if(x.on===false)return;if(k==="pecas")x.ref.peca=x.para;else x.ref.preco=x.para;n++});nw.forEach(function(x){if(x.on===false)return;if(k==="pecas")S.push(x.novo);else APAR.push(x.novo);n++});
-   (k==="pecas"?S:APAR.filter(function(a){return a.marca===k})).forEach(function(e){e.tab=false});P.forEach(function(x){if(x.ref&&(x.tipo==="same"||x.tipo==="upd"))x.ref.tab=true;if(x.tipo==="new"&&x.on!==false)x.novo.tab=true});
+  ap.onclick=function(){var k=TNPLAN.k,n=0,cur=tList(k);function rf(x){return cur.filter(function(e){return iid(e)===x.rid})[0]}up.forEach(function(x){x.ref=rf(x)});P.forEach(function(x){if(x.rid)x.ref=rf(x)});up.forEach(function(x){if(x.on===false||!x.ref)return;if(k==="pecas")x.ref.peca=x.para;else x.ref.preco=x.para;n++});nw.forEach(function(x){if(x.on===false)return;if(k==="pecas")S.push(x.novo);else APAR.push(x.novo);n++});
+   cur.forEach(function(e){e.tab=false});P.forEach(function(x){if(x.ref&&(x.tipo==="same"||x.tipo==="upd"))x.ref.tab=true;if(x.tipo==="new"&&x.on!==false)x.novo.tab=true});
    if(k==="pecas")saveS();else saveA();TNPLAN=null;TNTXT="";toast((n?n+" alteraç"+(n===1?"ão aplicada":"ões aplicadas")+" no estoque. ":"")+"Lista do PDF atualizada.",5000);drawFerr()}}
  show();v.appendChild(c)}
 /* nuvem: banco de dados na sua conta Claude */
@@ -2529,7 +2531,7 @@ function cwrite(k,id,e){var L=LISTS[k];if(L.pend[id]){L.pend[id].again=true;retu
 function ccfg(){CFG.touched=true;if(CFG.last!==null||!CROOT)dset("cfg",true);if(!CROOT||CFG.last===null)return;clearTimeout(CFG.timer);CFG.timer=setTimeout(function(){CFG.timer=0;var b={w:WARR,on:WON,a:ADJ,d:WD},j=cj(b);if(j===CFG.last)return;CFG.last=j;PEND++;cmark();CROOT.set(b).then(function(){cok();dset("cfg",false)},function(e){CFG.last="";cfail(e)})},400)}
 function busyNow(){var L=0;Object.keys(LISTS).forEach(function(k){L+=Object.keys(LISTS[k].pend).length+(LISTS[k].timer?1:0)});return L>0||CFG.timer}
 function osDirty(){var f=document.getElementById("osnew");if(DR.fotos.length)return true;if(!f)return false;return [].some.call(f.querySelectorAll("input:not([type=checkbox]):not([type=file]),textarea"),function(i){return i.value&&i.value!=="0"})||[].some.call(f.querySelectorAll("input[type=checkbox]"),function(c){return c.checked})}
-function redraw(){drawHist();var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(sv.contains(a)||ov.contains(a));if(typing)return;if(CUR===3)drawStock();if(CUR===4&&!osDirty())drawOS();if(CUR===5&&!REDIT)drawCaro();if(CUR===6&&!BV.edit)drawBanc();if(CUR===7&&!document.querySelector("#caixa .emp :focus")&&!document.querySelector("#caixa input:focus"))drawCaixa();if(CUR===8&&!document.querySelector("#atac input:focus,#atac select:focus"))drawAtac();if(CUR===9&&!document.querySelector("#ferr input:focus"))drawFerr();drawBHome()}
+function redraw(){drawHist();var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(sv.contains(a)||ov.contains(a));if(typing)return;if(CUR===3)drawStock();if(CUR===4&&!osDirty())drawOS();if(CUR===5&&!REDIT)drawCaro();if(CUR===6&&!BV.edit)drawBanc();if(CUR===7&&!document.querySelector("#caixa .emp :focus")&&!document.querySelector("#caixa input:focus"))drawCaixa();if(CUR===8&&!document.querySelector("#atac input:focus,#atac select:focus"))drawAtac();if(CUR===9&&!document.querySelector("#ferr input:focus,#ferr textarea:focus")&&!(FT==="envio"&&(TNPLAN||TNTXT)))drawFerr();drawBHome()}
 function csub(k){var L=LISTS[k];CROOT.collection(k).onSnapshot(function(snap){
  var docs={},m={};snap.docs.forEach(function(d){var b=d.data();if(!b)return;var c=JSON.parse(JSON.stringify(b));docs[d.id]=c;m[d.id]=cj(c)});
  if(L.last===null){if(snap.metadata.fromCache)return;
@@ -2736,6 +2738,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221062516 -->
+<!-- versao 20261221063124 -->
 </body>
 </html>
