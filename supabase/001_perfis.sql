@@ -125,7 +125,7 @@ language plpgsql stable security definer set search_path = public as
 $$
 declare it jsonb; out jsonb := '[]'::jsonb; c numeric; q numeric;
 begin
-  if jsonb_typeof(p_body->'itens') <> 'array' then return p_body; end if;
+  if jsonb_typeof(p_body->'itens') is distinct from 'array' then return p_body; end if;
   for it in select value from jsonb_array_elements(p_body->'itens') loop
     q := coalesce(nullif(it->>'q','')::numeric, 1);
     c := null;
