@@ -2519,7 +2519,7 @@ function tParse(txt){var out=[],bad=[],pend=[],cond="";String(txt||"").split(/\r
   var name=pr.rest,extra="";if(!name){name=pend[0]||"";extra=pend.slice(1).join(" ")}else if(pend.length){extra=pend.join(" ")}
   pend=[];if(!name){bad.push(l0.trim());return}out.push({txt:name,extra:extra,v:pr.v,cond:cond})});
  return {items:out,bad:bad}}
-function tPlanApar(kind,items){var plan=[];items.forEach(function(it){var t=it.txt,mm=t.match(/(\d+)\s*(GB|TB)\b/i),mem=mm?mm[1]+mm[2].toUpperCase():"",modelo=tPretty(mm?t.slice(0,mm.index):t),cor=tPretty(((mm?t.slice(mm.index+mm[0].length):"")+" "+it.extra).replace(/\b(seminovo|novo|lacrado|vitrine)\b/ig," ").trim());
+function tPlanApar(kind,items){var plan=[];items.forEach(function(it){var t=it.txt,mm=t.match(/(\d+)\s*(GB|TB)\b/i),mem=mm?mm[1]+mm[2].toUpperCase():"",modelo=tPretty(mm?t.slice(0,mm.index):t),cor=tPretty(((mm?t.slice(mm.index+mm[0].length):"")+" "+it.extra).replace(/\b(seminovo|novo|lacrado|vitrine)\b/ig," ").replace(/[.,;:!]+/g," ").replace(/\s+/g," ").trim());
   if(!/^(iphone|redmi|poco|xiaomi|mi)\b/i.test(modelo))modelo=(kind==="iphone"?"iPhone ":"")+modelo;
   var C=APAR.filter(function(a){return a.marca===kind&&nm(a.modelo)===nm(modelo)&&nm(a.mem)===nm(mem)&&(!it.cond||(a.cond||"Seminovo")===it.cond)});
   if(cor){var C2=C.filter(function(a){return nm(a.cor)===nm(cor)});if(C2.length)C=C2;else C=C.filter(function(a){return !a.cor})}
@@ -2532,9 +2532,12 @@ function tPlanPecas(items){var plan=[];items.forEach(function(it){var t=it.txt+"
   if(C.length){C.forEach(function(e){plan.push({tipo:(+e.peca||0)===it.v?"same":"upd",rid:iid(e),ref:e,lab:(e.modelo||"Todos os modelos")+" · "+e.nome+(e.vari&&e.vari!=="Padrão"?" · "+e.vari:""),de:+e.peca||0,para:it.v})})}
   else{var mm=t.match(/(iphone\s*(?:\d+|se|x[rs]?)\s*(?:pro\s*max|pro|plus|mini|max|e)?|redmi\s*(?:note\s*)?\d+\w*(?:\s*pro\+?)?|poco\s*[a-z]\d+\w*(?:\s*pro)?)/i),modelo=mm?tPretty(mm[1]):"",nome=sid?DEF[sid].nome:tPretty(t.replace(mm?mm[0]:"","").trim()||it.txt);
    plan.push({tipo:"new",novo:{id:Date.now()+Math.random(),modelo:modelo,sid:sid||"outro",nome:nome,vari:"Padrão",qtd:0,custo:0,peca:it.v,mo:0},lab:(modelo||"Todos os modelos")+" · "+nome,para:it.v})}});return plan}
-var TNK="iphone",TNTXT="",TNPLAN=null;
+var TNK="iphone",TNTXT="",TNPLAN=null,TNAUTO=false;
+function tKind(t){var n=nm(t),i=(n.match(/iphone/g)||[]).length,x=(n.match(/redmi|xiaomi|poco/g)||[]).length,pc=(n.match(/bateria|tela|frontal|conector|camera|tampa|flex|display|oled|incell/g)||[]).length;if(pc>i&&pc>x)return "pecas";if(i&&i>=x)return "iphone";if(x)return "xiaomi";return ""}
+function tColar(){if(!navigator.clipboard||!navigator.clipboard.readText){toast("Este navegador não deixa ler o que foi copiado. Cole na caixa de texto.",5000);return}navigator.clipboard.readText().then(function(t){t=String(t||"").trim();if(!t){toast("Não há nada copiado. Rode o atalho da nota de novo.",5000);return}var k=tKind(t);if(k)TNK=k;TNTXT=t;TNPLAN=null;TNAUTO=true;drawFerr()},function(){toast("Toque em Colar quando o iPhone perguntar.",5000)})}
 function drawTabNova(v){var c=mk("div","cbox");c.appendChild(mk("h3",0,"Lançar tabela nova"));c.appendChild(mk("p","hint","Cole a tabela atualizada (pode ser do jeito que você manda no WhatsApp). Ela vira a tabela do PDF: o que está na lista entra, o que não está sai. Os preços são atualizados no estoque, mas a quantidade não muda; item novo entra no estoque com quantidade 0, para você ajustar."));
  var sg=mk("div","seg");sg.style.cssText="display:flex;margin:8px 0";TABS.forEach(function(t){var b=mk("button",0,t[1]);b.style.flex="1";b.setAttribute("aria-pressed",String(TNK===t[0]));b.onclick=function(){TNK=t[0];TNPLAN=null;drawFerr()};sg.appendChild(b)});c.appendChild(sg);
+ var cl=mk("button","btn pri","📋 Colar tabela copiada da nota");cl.onclick=tColar;c.appendChild(cl);
  var ta=mk("textarea","fld");ta.rows=7;ta.style.fontSize="14px";ta.style.letterSpacing="0";ta.placeholder=TNK==="pecas"?"Ex.:\nBateria iPhone 11 - R$ 150\nTela iPhone 13 OLED R$ 550":"Ex.:\nSEMINOVOS\niPhone 13 128GB Azul R$ 2.600\niPhone 14 128GB - 3100\nNOVOS LACRADOS\niPhone 16 Pro 256GB R$ 7.200";ta.value=TNTXT;ta.oninput=function(){TNTXT=ta.value;TNPLAN=null};c.appendChild(ta);
  var rd=mk("button","btn","Ler tabela e conferir");c.appendChild(rd);var pv=mk("div");c.appendChild(pv);
  rd.onclick=function(){var r=tParse(ta.value);var P=TNK==="pecas"?tPlanPecas(r.items):tPlanApar(TNK,r.items),seen=[];for(var i=P.length-1;i>=0;i--){if(P[i].rid){if(seen.indexOf(P[i].rid)>-1){P.splice(i,1);continue}seen.push(P[i].rid)}}TNPLAN={plan:P,bad:r.bad,k:TNK,n:r.items.length};show()};
@@ -2553,7 +2556,7 @@ function drawTabNova(v){var c=mk("div","cbox");c.appendChild(mk("h3",0,"Lançar 
   ap.onclick=function(){var k=TNPLAN.k,n=0,cur=tList(k);function rf(x){return cur.filter(function(e){return iid(e)===x.rid})[0]}up.forEach(function(x){x.ref=rf(x)});P.forEach(function(x){if(x.rid)x.ref=rf(x)});up.forEach(function(x){if(x.on===false||!x.ref)return;if(k==="pecas")x.ref.peca=x.para;else x.ref.preco=x.para;n++});nw.forEach(function(x){if(x.on===false)return;if(k==="pecas")S.push(x.novo);else APAR.push(x.novo);n++});
    cur.forEach(function(e){e.tab=false});P.forEach(function(x){if(x.ref&&(x.tipo==="same"||x.tipo==="upd"))x.ref.tab=true;if(x.tipo==="new"&&x.on!==false)x.novo.tab=true});
    if(k==="pecas")saveS();else saveA();TNPLAN=null;TNTXT="";toast((n?n+" alteraç"+(n===1?"ão aplicada":"ões aplicadas")+" no estoque. ":"")+"Lista do PDF atualizada.",5000);drawFerr()}}
- show();v.appendChild(c)}
+ show();v.appendChild(c);if(TNAUTO){TNAUTO=false;rd.onclick();setTimeout(function(){pv.scrollIntoView({behavior:"smooth",block:"start"})},50)}}
 /* cotação do dólar (AwesomeAPI) */
 var DOL={q:null,hist:null,t:0,err:"",tm:0,usd:"",spr:"",key:null};try{var d0=JSON.parse(localStorage.getItem("pc_dolar")||"null");if(d0){DOL.q=d0.q;DOL.hist=d0.hist;DOL.t=d0.t}}catch(e){}
 function dolGet(path){function pub(){return fetch("https://economia.awesomeapi.com.br/"+path,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
@@ -3161,6 +3164,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221085407 -->
+<!-- versao 20261221094923 -->
 </body>
 </html>
