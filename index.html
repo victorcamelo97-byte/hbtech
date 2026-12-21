@@ -2672,7 +2672,7 @@ var TDEF=[
  {k:"wifi",g:"Conexões",t:"Wi-Fi e internet",a:1,d:"Conectado no Wi-Fi, toque em Iniciar. O app mede a velocidade de download."},
  {k:"dados",g:"Conexões",t:"Dados móveis (4G/5G)",a:1,d:"Desligue o Wi-Fi, deixe só os dados móveis e toque em Iniciar."},
  {k:"chip",g:"Conexões",t:"Chip, sinal e IMEI",d:"Com chip: aparecem as barras de sinal e o nome da operadora? Toque em Discar *#06#: a tela com IMEI e EID tem que abrir. Depois faça ou receba uma ligação."},
- {k:"bt",g:"Conexões",t:"Bluetooth e NFC",d:"Ligue o Bluetooth e conecte um fone ou caixa. Se tiver Apple Pay, aproxime de uma maquininha para testar o NFC."},
+ {k:"bt",g:"Conexões",t:"Bluetooth e NFC",d:"Use os botões abaixo: o app procura o fone Bluetooth conectado e pergunta ao iPhone se o NFC (Apple Pay) está funcionando."},
  {k:"botoes",g:"Botões",t:"Botões físicos",d:"Teste volume +, volume −, botão lateral (liga/bloqueia) e a chave de silencioso ou botão de Ação. Nos modelos novos, teste também o Controle da Câmera."},
  {k:"vibra",g:"Botões",t:"Vibração (motor Taptic)",d:"Mude a chave de silencioso ou use o botão de Ação: o aparelho tem que vibrar. Em Ajustes › Sons e Tato, toque em um toque para sentir."},
  {k:"carga",g:"Energia",t:"Carregamento",d:"Conecte o cabo: tem que aparecer o raio na bateria e o som de carga. Se o modelo tiver, teste também o carregador sem fio ou MagSafe."},
@@ -2766,6 +2766,19 @@ var TRUN={
     if(ims[0])i1.value=ims[0];if(ims[1])i2.value=ims[1];if(eid)ie.value=eid;det.open=true;chk();toast("Lido do print: "+ims.length+" IMEI"+(ims.length===1?"":"s")+(eid?" e o EID":"")+".",4000)};
    im.onerror=function(){S("Não consegui abrir essa imagem.",false)};im.src=u};
   var an=mk("button","btn","🔎 Consultar este IMEI na Anatel");an.onclick=function(){var d=i1.value.replace(/\D/g,"")||(TST.imei||"").replace(/\D/g,"");if(!luhnOk(d)){det.open=true;i1.focus();return}try{navigator.clipboard.writeText(d).catch(function(){})}catch(e){}window.open(ANATEL_URL,"_blank","noopener")};det.appendChild(an)},
+ bt:function(a,S,R){var it=tItem("bt"),st={bt:null,nfc:null};function fim(){if(st.bt&&st.nfc!==false)R("ok",(st.bt?"Bluetooth: "+st.bt:"")+(st.nfc?" · Apple Pay disponível":""))}
+  var c1=mk("div","cbox");c1.appendChild(mk("b",0,"🎧 Bluetooth"));c1.appendChild(mk("p","hint","Conecte um fone Bluetooth com microfone (AirPods, por exemplo) e toque em Procurar."));var b1=mk("button","btn pri","Procurar fone Bluetooth"),l1=mk("div","tval");c1.appendChild(b1);c1.appendChild(l1);var b2=mk("button","btn","🔊 Tocar som no fone");b2.style.display="none";c1.appendChild(b2);a.appendChild(c1);
+  b1.onclick=function(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){S("Este navegador não lista os aparelhos de áudio.",false);return}b1.disabled=true;tAudio("play-and-record");
+   navigator.mediaDevices.getUserMedia({audio:true}).then(function(sm){TSTREAMS.push(sm);return navigator.mediaDevices.enumerateDevices().then(function(L){sm.getTracks().forEach(function(t){t.stop()});tAudio("auto");b1.disabled=false;
+     var A=L.filter(function(d){return d.kind==="audioinput"}),bt=A.filter(function(d){return d.label&&!/iphone|ipad|built-?in|interno|embutido|default|padrão|^microfone$|^microphone$/i.test(d.label)});
+     l1.textContent="Áudio que o iPhone enxerga:\n"+(A.map(function(d){return "• "+(d.label||"(sem nome)")}).join("\n")||"nenhum");
+     if(bt.length){st.bt=bt.map(function(d){return d.label}).join(", ");b2.style.display="block";S("✓ Fone Bluetooth encontrado: "+st.bt,true);fim()}else S("Nenhum fone Bluetooth na lista. Confira se ele está conectado em Ajustes › Bluetooth e tente de novo. Fone sem microfone não aparece aqui: nesse caso, toque um áudio e escute.",false)})},
+   function(e){b1.disabled=false;tAudio("auto");S("Não consegui acessar o áudio ("+((e&&e.name)||"erro")+").",false)})};
+  b2.onclick=function(){var Ac=window.AudioContext||window.webkitAudioContext,ac=new Ac(),o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime;[523,659,784].forEach(function(f,i){o.frequency.setValueAtTime(f,t0+i*0.4)});g.gain.setValueAtTime(0.6,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+1.3);o.connect(g);g.connect(ac.destination);o.start();o.stop(t0+1.35);setTimeout(function(){ac.close()},1600)};
+  var c2=mk("div","cbox");c2.appendChild(mk("b",0,"💳 NFC / Apple Pay"));var b3=mk("button","btn pri","Verificar NFC e Apple Pay"),l2=mk("p","hint");c2.appendChild(b3);c2.appendChild(l2);
+  c2.appendChild(mk("p","hint","Para o teste completo do NFC: com um cartão na Carteira, aproxime de uma maquininha (ela tem que reagir), ou encoste o topo do iPhone numa tag NFC com link: tem que aparecer uma notificação."));a.appendChild(c2);
+  b3.onclick=function(){var AP=window.ApplePaySession;if(!AP){l2.textContent="O Apple Pay não está disponível nesta página. Abra o teste pelo Safari e tente de novo.";S("");return}
+   try{var ok=AP.canMakePayments();st.nfc=!!ok;l2.textContent=ok?"✓ O iPhone informa que pode pagar por aproximação: o chip de NFC e o de segurança estão respondendo.":"✕ O iPhone informa que NÃO consegue fazer pagamentos por aproximação. Pode ser bloqueio de região/conta ou defeito no NFC: teste numa maquininha.";if(ok){S("✓ Apple Pay disponível.",true);fim()}else S("Apple Pay indisponível neste aparelho.",false)}catch(e){l2.textContent="Não consegui verificar ("+(e&&e.message||"erro")+").";}}},
  camtras:function(a,S,R){tCam(a,S,R,"environment")},
  camfront:function(a,S,R){tCam(a,S,R,"user")},
  flash:function(a,S,R){var b=mk("button","btn","Tentar acender pelo app");a.appendChild(b);b.onclick=function(){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){TSTREAMS.push(s);var tr=s.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(!cap.torch){S("O iOS não deixa o app acender a lanterna. Teste pela Central de Controle.");tr.stop();return}var on=false;b.textContent="Ligar / desligar lanterna";b.onclick=function(){on=!on;tr.applyConstraints({advanced:[{torch:on}]}).then(function(){if(on)R("ok","acendeu pelo app")},function(){S("Não consegui controlar a lanterna. Teste pela Central de Controle.")})};b.onclick()},function(){S("Sem permissão para a câmera.",false)})}},
@@ -3064,6 +3077,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221074227 -->
+<!-- versao 20261221074526 -->
 </body>
 </html>
