@@ -1,0 +1,7 @@
+-- Consultas de IMEI (aba Ferramentas): vendedor pode registrar novas consultas, não alterar as antigas.
+-- Aplicado como migração "consultas_imei": a função put_doc ganhou o bloco abaixo, antes de os/cob/hist.
+--   if p_col = 'imei' then
+--     if old is not null then raise exception 'precisa_admin'; end if;
+--     insert into public.docs(col, id, body, created_by, updated_by) values (p_col, p_id, p_body, auth.uid(), auth.uid());
+--     return;
+--   end if;

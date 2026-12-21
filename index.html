@@ -224,11 +224,21 @@ body.isv .priv,body.isv .lucro,body.isv .vcl,body.isv .kpis{display:none!importa
 .vpor{display:block;width:100%;font-size:12px;color:var(--mute)}
 #hbmodal .back{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;flex:none}
 #caixa .cbox .ln{display:flex;justify-content:space-between;gap:12px}
+
+#ferr{display:none;flex:1;overflow-y:auto;padding:4px 16px 24px;order:1}
+#ferr .fld{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-family:inherit;letter-spacing:.04em}
+#ferr .btn{display:block;width:100%;margin:8px 0;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;font-family:inherit;text-align:center;text-decoration:none}
+#ferr .btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#ferr .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ferr .two .btn{margin:0}
+#ferr .ist{font-size:14px;margin:8px 2px;min-height:1.2em}
+#ferr .ihist{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#ferr .tag{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
+#ferr .tag.ok{background:rgba(31,138,91,.15);color:var(--ok)}#ferr .tag.imp{background:rgba(229,72,77,.15);color:#e5484d}
 </style>
 </head>
 <body>
 <header><div class="logo" aria-hidden="true">HB</div><h1>HBTECH<small>Preço certo</small></h1><span id="saved" class="saved"></span></header>
-<nav><button id="t1" aria-pressed="true"><i>🎤</i>Orçar</button><button id="t3" aria-pressed="false"><i>📦</i>Estoque</button><button id="t5" aria-pressed="false"><i>💬</i>Tá caro</button><button id="t4" aria-pressed="false"><i>📋</i>OS</button><button id="t7" aria-pressed="false"><i>💰</i>Caixa</button><button id="t8" aria-pressed="false"><i>🏬</i>Atacado</button></nav>
+<nav><button id="t1" aria-pressed="true"><i>🎤</i>Orçar</button><button id="t3" aria-pressed="false"><i>📦</i>Estoque</button><button id="t5" aria-pressed="false"><i>💬</i>Tá caro</button><button id="t9" aria-pressed="false"><i>🧰</i>Ferramentas</button><button id="t4" aria-pressed="false"><i>📋</i>OS</button><button id="t7" aria-pressed="false"><i>💰</i>Caixa</button><button id="t8" aria-pressed="false"><i>🏬</i>Atacado</button></nav>
 <main id="m1"><div class="home"><div class="hero"><h2>Orçamento por áudio</h2><p>Fale o serviço. O preço sai do seu estoque.</p><button class="mic" id="mic" aria-label="Falar o serviço">🎤</button><div class="ex">“Troca de tela do A54 pro João”</div></div>
 <div class="bar"><input id="inp" placeholder="Ou escreva o serviço" autocomplete="off"><button class="send" id="go">Montar</button></div><div id="chat" aria-live="polite"></div>
 <div class="sech"><h2>Serviços</h2><span>toque para ver o estoque</span></div><div class="grid" id="grid"></div><div class="sech"><h2>Atalhos de bancada</h2><button class="lnk" id="bedit">Editar</button></div><div id="bhome"></div><div class="sech"><h2>Funções extras</h2></div><div id="extras"></div><div class="sech"><h2>Orçamentos salvos</h2><span id="hcount"></span></div><div id="hist"></div></div>
@@ -241,6 +251,7 @@ body.isv .priv,body.isv .lucro,body.isv .vcl,body.isv .kpis{display:none!importa
 <section id="banc" aria-label="Atalhos de bancada"></section>
 <section id="caixa" aria-label="Caixa"></section>
 <section id="atac" aria-label="Atacado"></section>
+<section id="ferr" class="cx" aria-label="Ferramentas"></section>
 <div id="sheet" role="dialog" aria-label="Lançar venda"></div>
 <script>
 var DEF={
@@ -2293,8 +2304,8 @@ function drawStock(){
   var rm=mk("button","btn","Remover");rm.style.marginTop="6px";rm.onclick=function(){S=S.filter(function(x){return x!==e});saveS();drawStock()};
   r.appendChild(g4);r.appendChild(lu);r.appendChild(rm);upd();gl.appendChild(r)});
  sv.appendChild(gl)}
-function tab(n){var cv=document.getElementById("caro"),bvw=document.getElementById("banc");document.getElementById("m1").style.display=n===1?"flex":"none";sv.style.display=n===3?"block":"none";ov.style.display=n===4?"block":"none";cv.style.display=n===5?"block":"none";bvw.style.display=n===6?"block":"none";if(n===6){drawBanc();bvw.scrollTop=0}var xv=document.getElementById("caixa");xv.style.display=n===7?"block":"none";if(n===7){drawCaixa();xv.scrollTop=0}var av=document.getElementById("atac");av.style.display=n===8?"block":"none";if(n===8){drawAtac();av.scrollTop=0}[1,3,4,5,7,8].forEach(function(i){document.getElementById("t"+i).setAttribute("aria-pressed",i===n)});if(n===3)drawStock();if(n===4)drawOS();if(n===5)drawCaro();sv.scrollTop=0;ov.scrollTop=0;cv.scrollTop=0}
-document.getElementById("t5").onclick=function(){tab(5)};document.getElementById("t7").onclick=function(){tab(7)};document.getElementById("t8").onclick=function(){tab(8)};
+function tab(n){var cv=document.getElementById("caro"),bvw=document.getElementById("banc");document.getElementById("m1").style.display=n===1?"flex":"none";sv.style.display=n===3?"block":"none";ov.style.display=n===4?"block":"none";cv.style.display=n===5?"block":"none";bvw.style.display=n===6?"block":"none";if(n===6){drawBanc();bvw.scrollTop=0}var xv=document.getElementById("caixa");xv.style.display=n===7?"block":"none";if(n===7){drawCaixa();xv.scrollTop=0}var av=document.getElementById("atac");av.style.display=n===8?"block":"none";if(n===8){drawAtac();av.scrollTop=0}var fv=document.getElementById("ferr");fv.style.display=n===9?"block":"none";if(n===9){drawFerr();fv.scrollTop=0}[1,3,4,5,7,8,9].forEach(function(i){document.getElementById("t"+i).setAttribute("aria-pressed",i===n)});if(n===3)drawStock();if(n===4)drawOS();if(n===5)drawCaro();sv.scrollTop=0;ov.scrollTop=0;cv.scrollTop=0}
+document.getElementById("t5").onclick=function(){tab(5)};document.getElementById("t9").onclick=function(){FT=null;tab(9)};document.getElementById("t7").onclick=function(){tab(7)};document.getElementById("t8").onclick=function(){tab(8)};
 document.getElementById("t3").onclick=function(){FS="";tab(3)};
 /* preços */
 var pv=document.getElementById("prices");
@@ -2317,9 +2328,42 @@ function drawPrices(){
 function tabOld(n){var a=n===1;document.getElementById("m1").style.display=a?"flex":"none";pv.style.display=a?"none":"block";
  document.getElementById("t1").setAttribute("aria-pressed",a);document.getElementById("t2").setAttribute("aria-pressed",!a);if(!a)drawPrices()}
 document.getElementById("t1").onclick=function(){tab(1)};
+/* ferramentas */
+var FT=null,IMEIS=[],IMQ="",IMV="";try{IMEIS=JSON.parse(localStorage.getItem("pc_imei")||"[]")||[]}catch(e){}
+function saveI(){try{localStorage.setItem("pc_imei",JSON.stringify(IMEIS))}catch(e){}csync("imei")}
+var ANATEL_URL="https://www.consultaserialaparelho.com.br/public-web/homeSiga";
+function luhnOk(d){if(!/^\d{15}$/.test(d))return false;var s=0;for(var i=0;i<15;i++){var n=+d[14-i];if(i%2){n*=2;if(n>9)n-=9}s+=n}return s%10===0}
+function drawFerr(){var v=document.getElementById("ferr");v.innerHTML="";
+ if(FT==="imei")return drawImei(v);
+ v.appendChild(mk("h2",0,"Ferramentas"));
+ [["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}]].forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
+ v.appendChild(mk("p","hint","Novas ferramentas vão aparecer aqui."))}
+function drawImei(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Consulta de IMEI");h.appendChild(mk("small",0,"Restrição por roubo, furto ou extravio (Anatel)"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
+ var x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder="Digite os 15 números do IMEI";x.value=IMV;v.appendChild(x);
+ var st=mk("div","ist");v.appendChild(st);
+ v.appendChild(mk("p","hint","Para ver o IMEI no aparelho, disque *#06#. Celular com dois chips tem dois IMEIs: consulte os dois."));
+ var go=mk("button","btn pri","Consultar na Anatel");v.appendChild(go);
+ v.appendChild(mk("p","hint","O app copia o IMEI e abre o site oficial da Anatel. Lá, cole o número, marque “não sou robô” e toque em Consultar. Depois volte aqui e registre o resultado."));
+ var rc=mk("div","cbox");rc.appendChild(mk("h3",0,"Registrar o resultado"));var ob=mk("input","fld");ob.style.fontSize="15px";ob.style.letterSpacing="0";ob.placeholder="Aparelho ou cliente (opcional)";rc.appendChild(ob);
+ var two=mk("div","two");two.style.marginTop="8px";var bo=mk("button","btn","✅ Sem restrição"),bi=mk("button","btn","⛔ Com restrição");two.appendChild(bo);two.appendChild(bi);rc.appendChild(two);v.appendChild(rc);
+ function dig(){return (x.value||"").replace(/\D/g,"")}
+ function chk(){var d=dig();IMV=x.value;var ok=luhnOk(d);
+  if(!d){st.textContent="";st.style.color=""}else if(d.length<15){st.textContent=d.length+" de 15 números";st.style.color="var(--mute)"}else if(d.length>15){st.textContent="O IMEI tem 15 números. Confira.";st.style.color="#e5484d"}else if(!ok){st.textContent="⚠ Esse IMEI não confere (o último número não bate). Confira a digitação.";st.style.color="#e5484d"}else{st.textContent="✓ IMEI válido";st.style.color="var(--ok)"}
+  var en=d.length===15;go.disabled=bo.disabled=bi.disabled=!en;[go,bo,bi].forEach(function(b){b.style.opacity=en?"":".5"});var past=IMEIS.filter(function(r){return r.imei===d});if(en&&past.length){var p=past[0];st.textContent+=" · Já consultado em "+new Date(p.t).toLocaleDateString("pt-BR")+": "+(p.res==="ok"?"sem restrição":"COM RESTRIÇÃO")}}
+ x.oninput=chk;chk();
+ go.onclick=function(){var d=dig();try{navigator.clipboard.writeText(d).catch(function(){})}catch(e){}window.open(ANATEL_URL,"_blank","noopener");toast("IMEI copiado. Cole no site da Anatel.",4000)};
+ function reg(res){var d=dig();if(d.length!==15)return;var r={id:"im"+Date.now()+"-"+Math.floor(Math.random()*1e4),t:Date.now(),imei:d,res:res,obs:ob.value.trim(),por:ME?(ME.nome||ME.email):""};IMEIS.unshift(r);saveI();IMV="";toast(res==="ok"?"Registrado: sem restrição.":"Registrado: COM RESTRIÇÃO. Não compre nem receba esse aparelho.",5000);drawFerr()}
+ bo.onclick=function(){reg("ok")};bi.onclick=function(){reg("imp")};
+ v.appendChild(mk("div","secl","CONSULTAS REGISTRADAS ("+IMEIS.length+")"));
+ if(IMEIS.length>5){var q=mk("input","fld search");q.style.fontSize="15px";q.style.letterSpacing="0";q.style.marginBottom="8px";q.placeholder="Buscar IMEI, aparelho ou cliente";q.value=IMQ;v.appendChild(q)}
+ var lst=mk("div");v.appendChild(lst);
+ function fill(){lst.innerHTML="";var t=nm(IMQ);var L=IMEIS.filter(function(r){return !t||nm(r.imei+" "+(r.obs||"")+" "+(r.por||"")).indexOf(t)>-1}).slice(0,60);
+  if(!L.length)lst.appendChild(mk("p","hint",IMEIS.length?"Nada encontrado.":"Nenhuma consulta registrada ainda."));
+  L.forEach(function(r){var c=mk("div","cbox"),row=mk("div","ihist"),a=mk("div");a.appendChild(mk("b",0,r.imei));a.appendChild(mk("div","hint",[r.obs,new Date(r.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}),r.por].filter(Boolean).join(" · ")));row.appendChild(a);row.appendChild(mk("span","tag "+(r.res==="ok"?"ok":"imp"),r.res==="ok"?"Sem restrição":"Com restrição"));c.appendChild(row);lst.appendChild(c)})}
+ if(q)q.oninput=function(){IMQ=q.value;fill()};fill()}
 /* nuvem: banco de dados na sua conta Claude */
 var LOCALMODE=false,CDB=null,CROOT=null,CASSETS=null,CWAIT=true,CERR="",CUR=1,PEND=0,CTIMEOUT=false,CFG={last:null,touched:false,timer:0,busy:false};
-var LISTS={apar:{get:function(){return APAR},put:function(a){APAR=a},save:function(){saveA()}},cob:{get:function(){return COB},put:function(a){COB=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveCob()}},vend:{get:function(){return VEND},put:function(a){VEND=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveV()}},emp:{get:function(){return EMP?[EMP]:[]},put:function(a){EMP=a[0]||null},save:function(){saveE()}},batal:{get:function(){return BATAL||[]},put:function(a){BATAL=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveBA()}},bsol:{get:function(){return BSOL},put:function(a){BSOL=a},save:function(){saveBS()}},resp:{get:function(){return RESP||[]},put:function(a){RESP=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveR()}},stock:{get:function(){return S},put:function(a){S=a},save:function(){saveS()}},os:{get:function(){return O},put:function(a){O=a.sort(function(x,y){return (y.num||0)-(x.num||0)})},save:function(){saveO()}},hist:{get:function(){return H},put:function(a){H=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveH()}}};
+var LISTS={apar:{get:function(){return APAR},put:function(a){APAR=a},save:function(){saveA()}},cob:{get:function(){return COB},put:function(a){COB=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveCob()}},vend:{get:function(){return VEND},put:function(a){VEND=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveV()}},emp:{get:function(){return EMP?[EMP]:[]},put:function(a){EMP=a[0]||null},save:function(){saveE()}},batal:{get:function(){return BATAL||[]},put:function(a){BATAL=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveBA()}},bsol:{get:function(){return BSOL},put:function(a){BSOL=a},save:function(){saveBS()}},resp:{get:function(){return RESP||[]},put:function(a){RESP=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveR()}},stock:{get:function(){return S},put:function(a){S=a},save:function(){saveS()}},os:{get:function(){return O},put:function(a){O=a.sort(function(x,y){return (y.num||0)-(x.num||0)})},save:function(){saveO()}},imei:{get:function(){return IMEIS},put:function(a){IMEIS=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveI()}},hist:{get:function(){return H},put:function(a){H=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveH()}}};
 Object.keys(LISTS).forEach(function(k){var L=LISTS[k];L.last=null;L.touched=false;L.timer=0;L.pend={}});
 function cj(v){if(Array.isArray(v))return "["+v.map(cj).join(",")+"]";if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+cj(v[k])}).join(",")+"}";return JSON.stringify(v)}
 function cbody(k,e){var b=JSON.parse(JSON.stringify(e));if(k==="os")b.fotos=(b.fotos||[]).filter(function(u){return String(u).indexOf("data:")!==0});if(k==="bsol"){imgsOf(b);b.imgs=b.imgs.map(function(u){return String(u).indexOf("data:")===0?"":u})}return b}
@@ -2349,7 +2393,7 @@ function cwrite(k,id,e){var L=LISTS[k];if(L.pend[id]){L.pend[id].again=true;retu
 function ccfg(){CFG.touched=true;if(CFG.last!==null||!CROOT)dset("cfg",true);if(!CROOT||CFG.last===null)return;clearTimeout(CFG.timer);CFG.timer=setTimeout(function(){CFG.timer=0;var b={w:WARR,on:WON,a:ADJ,d:WD},j=cj(b);if(j===CFG.last)return;CFG.last=j;PEND++;cmark();CROOT.set(b).then(function(){cok();dset("cfg",false)},function(e){CFG.last="";cfail(e)})},400)}
 function busyNow(){var L=0;Object.keys(LISTS).forEach(function(k){L+=Object.keys(LISTS[k].pend).length+(LISTS[k].timer?1:0)});return L>0||CFG.timer}
 function osDirty(){var f=document.getElementById("osnew");if(DR.fotos.length)return true;if(!f)return false;return [].some.call(f.querySelectorAll("input:not([type=checkbox]):not([type=file]),textarea"),function(i){return i.value&&i.value!=="0"})||[].some.call(f.querySelectorAll("input[type=checkbox]"),function(c){return c.checked})}
-function redraw(){drawHist();var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(sv.contains(a)||ov.contains(a));if(typing)return;if(CUR===3)drawStock();if(CUR===4&&!osDirty())drawOS();if(CUR===5&&!REDIT)drawCaro();if(CUR===6&&!BV.edit)drawBanc();if(CUR===7&&!document.querySelector("#caixa .emp :focus")&&!document.querySelector("#caixa input:focus"))drawCaixa();if(CUR===8&&!document.querySelector("#atac input:focus,#atac select:focus"))drawAtac();drawBHome()}
+function redraw(){drawHist();var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(sv.contains(a)||ov.contains(a));if(typing)return;if(CUR===3)drawStock();if(CUR===4&&!osDirty())drawOS();if(CUR===5&&!REDIT)drawCaro();if(CUR===6&&!BV.edit)drawBanc();if(CUR===7&&!document.querySelector("#caixa .emp :focus")&&!document.querySelector("#caixa input:focus"))drawCaixa();if(CUR===8&&!document.querySelector("#atac input:focus,#atac select:focus"))drawAtac();if(CUR===9&&!document.querySelector("#ferr input:focus"))drawFerr();drawBHome()}
 function csub(k){var L=LISTS[k];CROOT.collection(k).onSnapshot(function(snap){
  var docs={},m={};snap.docs.forEach(function(d){var b=d.data();if(!b)return;var c=JSON.parse(JSON.stringify(b));docs[d.id]=c;m[d.id]=cj(c)});
  if(L.last===null){if(snap.metadata.fromCache)return;
@@ -2556,6 +2600,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221050357 -->
+<!-- versao 20261221052153 -->
 </body>
 </html>
