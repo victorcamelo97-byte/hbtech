@@ -243,10 +243,13 @@ nav button.pend{position:relative}nav button.pend::after{content:"";position:abs
 #ferr .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#ferr .dgrid small,#ferr .dol small,#ferr .cbox>small{display:block;color:var(--mute);font-size:12px}#ferr .dgrid b{font-size:15px}
 #ferr .dchart{width:100%;height:auto;display:block;margin:8px 0 4px}
 #ferr .two label{display:block;font-size:12px;color:var(--mute)}
+h1.brand{margin:0;line-height:0;flex:none}h1.brand img{height:40px;width:auto;border-radius:10px;display:block}
+#gate .glogo{width:min(280px,80%);height:auto;border-radius:16px;margin:0 auto 14px;display:block}
+header .saved{font-size:11px;text-align:right;line-height:1.2}
 </style>
 </head>
 <body>
-<header><div class="logo" aria-hidden="true">HB</div><h1>HBTECH<small>Preço certo</small></h1><span id="saved" class="saved"></span></header>
+<header><h1 class="brand"><img src="logo-hbtech.png" alt="HBTECH" width="131" height="40"></h1><span id="saved" class="saved"></span></header>
 <nav><button id="t1" aria-pressed="true"><i>🎤</i>Orçar</button><button id="t3" aria-pressed="false"><i>📦</i>Estoque</button><button id="t5" aria-pressed="false"><i>💬</i>Tá caro</button><button id="t9" aria-pressed="false"><i>🧰</i>Ferramentas</button><button id="t4" aria-pressed="false"><i>📋</i>OS</button><button id="t7" aria-pressed="false"><i>💰</i>Caixa</button><button id="t8" aria-pressed="false"><i>🏬</i>Atacado</button></nav>
 <main id="m1"><div class="home"><div class="hero"><h2>Orçamento por áudio</h2><p>Fale o serviço. O preço sai do seu estoque.</p><button class="mic" id="mic" aria-label="Falar o serviço">🎤</button><div class="ex">“Troca de tela do A54 pro João”</div></div>
 <div class="bar"><input id="inp" placeholder="Ou escreva o serviço" autocomplete="off"><button class="send" id="go">Montar</button></div><div id="chat" aria-live="polite"></div>
@@ -2623,7 +2626,7 @@ function wipeLocal(keepUid){try{var ks=[];for(var i=0;i<localStorage.length;i++)
 
 /* tela de login */
 function gate(mode,msg){var g=document.getElementById("gate");if(!g){g=mk("div");g.id="gate";document.body.appendChild(g)}g.innerHTML="";g.style.display="flex";var c=mk("div","gbox");g.appendChild(c);
- c.appendChild(mk("div","logo","HB"));c.appendChild(mk("h2",0,"HBTECH"));
+ var lg=mk("img","glogo");lg.src="logo-hbtech.png";lg.alt="HBTECH";c.appendChild(lg);
  if(mode==="wait"||mode==="blocked"||mode==="msg"){c.appendChild(mk("p",0,msg||(mode==="wait"?"Seu cadastro foi feito. Peça para o admin liberar seu acesso. Esta tela abre sozinha quando ele liberar.":"Seu acesso está bloqueado. Fale com o admin.")));var so=mk("button","btn","Sair");so.onclick=sair;c.appendChild(so);return}
  if(mode==="nova"){c.appendChild(mk("p",0,"Crie sua nova senha."));var np=mk("input","fld");np.type="password";np.autocomplete="new-password";np.placeholder="Nova senha (mínimo 6)";c.appendChild(np);var ok2=mk("button","btn pri","Salvar senha"),er2=mk("p","gerr");ok2.onclick=function(){if((np.value||"").length<6){er2.textContent="Use pelo menos 6 caracteres.";return}ok2.disabled=true;SBC.auth.updateUser({password:np.value}).then(function(r){ok2.disabled=false;if(r.error){er2.textContent="Não deu certo: "+r.error.message;return}location.hash="";location.reload()})};c.appendChild(ok2);c.appendChild(er2);return}
  var cad=mode==="cad";c.appendChild(mk("p",0,cad?"Crie sua conta. Depois o admin libera seu acesso.":"Entre com seu e-mail e senha."));
@@ -2782,6 +2785,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221063800 -->
+<!-- versao 20261221064721 -->
 </body>
 </html>
