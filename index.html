@@ -1859,11 +1859,19 @@ function openSale(pre){var tot0=0;(pre.itens||[]).forEach(function(i){tot0+=(+i.
 function warrFullFor(d){var o=WD;WD=d||WD;var t=warrFull();WD=o;return t}
 function vendaMsg(v){var c=calc(v),E=emp(),m="*Recibo – "+(E.nome||"HBTECH")+"*\n"+(v.cliente?"Cliente: "+v.cliente+"\n":"")+(v.cpf?"CPF: "+v.cpf+"\n":"")+(v.aparelho?"Aparelho: "+v.aparelho+"\n":"")+"Data: "+new Date(v.t).toLocaleDateString("pt-BR")+"\n\n";(v.itens||[]).forEach(function(i){m+=(i.nome||"Serviço")+": "+R2((+i.peca||0)+(+i.mo||0))+"\n"});if(c.desc)m+="Desconto: - "+R2(c.desc)+"\n";m+="*Total pago: "+R2(c.total)+"*\n";(v.pag||[]).forEach(function(p){m+=p.f+": "+R2(p.v)+"\n"});return m+"\n*TERMO DE GARANTIA*\n"+warrFullFor(v.wd).replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")}
 function vendaLink(v){var d=String(v.tel||"").replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;return "https://wa.me/"+d+"?text="+encodeURIComponent(vendaMsg(v))}
-function drawDone(v){var sh=document.getElementById("sheet"),c=calc(v);sh.innerHTML="";sh.scrollTop=0;var w=mk("div","done");w.appendChild(mk("div","ok","✅"));w.appendChild(mk("h2",0,"Venda salva"));w.appendChild(mk("p","hint",(v.cliente||"Cliente")+(v.aparelho?" · "+v.aparelho:"")+" · "+R2(c.total)));
- var ac=mk("div","acts"),pd=mk("button","btn pri","Enviar recibo + termo de garantia (PDF)");pd.onclick=function(){pdfRecibo(v,pd)};ac.appendChild(pd);
- var wa=mk("a",0,v.tel?"Mensagem no WhatsApp do cliente":"Mensagem no WhatsApp");wa.target="_blank";wa.rel="noopener";wa.href=vendaLink(v);ac.appendChild(wa);
+function vendaMsgCurta(v){var c=calc(v),E=emp(),m="Olá"+(v.cliente?", "+v.cliente.split(" ")[0]:"")+"! Obrigado pela preferência.\n\n*Recibo – "+(E.nome||"HBTECH")+"*\n"+(v.aparelho?"Aparelho: "+v.aparelho+"\n":"");(v.itens||[]).forEach(function(i){m+=(i.nome||"Serviço")+": "+R2((+i.peca||0)+(+i.mo||0))+"\n"});if(c.desc)m+="Desconto: - "+R2(c.desc)+"\n";m+="*Total pago: "+R2(c.total)+"*\n\nGarantia de "+(v.wd||WD)+" dias. Vou te enviar agora o PDF com o recibo e o termo de garantia completo.";return m}
+function telLink(tel,txt){var d=String(tel||"").replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;return "https://wa.me/"+d+"?text="+encodeURIComponent(txt)}
+function drawDone(v){var sh=document.getElementById("sheet"),c=calc(v),blob=null,name="Recibo "+slug(v.cliente)+".pdf";sh.innerHTML="";sh.scrollTop=0;reciboBlob(v).then(function(b){blob=b;if(st2)st2.disabled=false});
+ var w=mk("div","done");w.appendChild(mk("div","ok","✅"));w.appendChild(mk("h2",0,"Venda salva"));w.appendChild(mk("p","hint",(v.cliente||"Cliente")+(v.aparelho?" · "+v.aparelho:"")+" · "+R2(c.total)));
+ var tl=mk("label",0,"WhatsApp do cliente"),ti=mk("input","fld");ti.type="tel";ti.inputMode="tel";ti.placeholder="(87) 99999-9999";ti.value=v.tel||"";tl.style.textAlign="left";tl.appendChild(ti);w.appendChild(tl);
+ var ac=mk("div","acts"),st1=mk("a","pri","① Abrir conversa do cliente com o recibo"),st2=mk("button","btn","② Anexar o PDF (recibo + termo)");st1.target="_blank";st1.rel="noopener";st2.disabled=true;
+ function upd(){var ok=String(ti.value).replace(/\D/g,"").length>=10;st1.href=telLink(ti.value,vendaMsgCurta(v));st1.style.opacity=ok?"":".5";st1.style.pointerEvents=ok?"":"none"}
+ ti.oninput=function(){v.tel=ti.value;var r=VEND.filter(function(x){return x.id===v.id})[0];if(r){r.tel=ti.value;clearTimeout(ti._t);ti._t=setTimeout(saveV,500)}upd()};upd();
+ st1.addEventListener("click",function(){setTimeout(function(){st1.className="btn";st1.textContent="✓ Conversa aberta (abrir de novo)";st2.className="btn pri";hint.textContent="Agora toque em ② e escolha o WhatsApp. A conversa do cliente aparece no topo da lista, mesmo sem o número salvo."},400)});
+ st2.onclick=function(){if(!blob){st2.textContent="Gerando PDF…";return}sharePDF(blob,name,st2)};
+ ac.appendChild(st1);ac.appendChild(st2);
  var ok=mk("button","btn","Concluir");ok.onclick=function(){closeSheet();tab(7)};ac.appendChild(ok);w.appendChild(ac);
- w.appendChild(mk("p","hint","O PDF abre o compartilhar: escolha o WhatsApp e o cliente. A mensagem já abre na conversa"+(v.tel?" do número cadastrado":"")+" com o recibo e o termo em texto."));sh.appendChild(w)}
+ var hint=mk("p","hint","Toque em ①: abre a conversa do cliente (mesmo sem o número salvo) com o resumo da venda. Depois volte e toque em ② para mandar o PDF com o recibo e o termo de garantia nessa conversa.");w.appendChild(hint);sh.appendChild(w)}
 function closeSheet(){document.getElementById("sheet").style.display="none";SD=null}
 function num(x){var v=parseFloat(String(x).replace(/[^\d,.-]/g,"").replace(",","."));return isNaN(v)?0:v}
 function drawSheet(){var sh=document.getElementById("sheet");sh.innerHTML="";var D=SD;
@@ -2004,10 +2012,11 @@ function pdfOS(o,btn){busy(btn);var B=[{t:"kv",k:"Cliente",v:o.cliente||"—"},{
  if(o.fotos&&o.fotos.length){B.push({t:"h",v:"Fotos na entrada"});B.push({t:"imgs",list:[]});}
  B.push({t:"h",v:"Termo de garantia"});B.push({t:"small",v:warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")});B.cliente=true;
  Promise.all((o.fotos||[]).map(loadImg)).then(function(ims){B.forEach(function(b){if(b.t==="imgs")b.list=ims});return buildPDF(B,"Ordem de Serviço nº "+o.num)}).then(function(bl){sharePDF(bl,"OS "+o.num+" "+slug(o.cliente)+".pdf",btn)})}
-function pdfRecibo(v,btn){busy(btn);var c=calc(v),B=[{t:"kv",k:"Cliente",v:v.cliente||"—"}].concat(v.cpf?[{t:"kv",k:"CPF",v:v.cpf}]:[]).concat(v.tel?[{t:"kv",k:"Contato",v:v.tel}]:[]).concat([{t:"kv",k:"Aparelho",v:v.aparelho||"—"},{t:"kv",k:"Data",v:new Date(v.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})},{t:"h",v:"Serviços"}]);
+function reciboBlob(v){var c=calc(v),B=[{t:"kv",k:"Cliente",v:v.cliente||"—"}].concat(v.cpf?[{t:"kv",k:"CPF",v:v.cpf}]:[]).concat(v.tel?[{t:"kv",k:"Contato",v:v.tel}]:[]).concat([{t:"kv",k:"Aparelho",v:v.aparelho||"—"},{t:"kv",k:"Data",v:new Date(v.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})},{t:"h",v:"Serviços"}]);
  (v.itens||[]).forEach(function(i){B.push({t:"kv",k:i.nome||"Serviço",v:R2((+i.peca||0)+(+i.mo||0))})});B.push({t:"line"});if(c.desc){B.push({t:"kv",k:"Subtotal",v:R2(c.bruto)});B.push({t:"kv",k:"Desconto",v:"- "+R2(c.desc)})}B.push({t:"kv",k:"Total pago",v:R2(c.total),b:1});
  B.push({t:"h",v:"Pagamento"});(v.pag||[]).forEach(function(p){B.push({t:"kv",k:p.f,v:R2(p.v)})});B.push({t:"h",v:"Termo de garantia"});B.push({t:"small",v:warrFullFor(v.wd).replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")});B.cliente=true;
- buildPDF(B,"Recibo").then(function(bl){sharePDF(bl,"Recibo "+slug(v.cliente)+".pdf",btn)})}
+ return buildPDF(B,"Recibo")}
+function pdfRecibo(v,btn){busy(btn);reciboBlob(v).then(function(bl){sharePDF(bl,"Recibo "+slug(v.cliente)+".pdf",btn)})}
 function pdfQuote(q,items,grand,d,btn){busy(btn);var B=[];if(q.cl)B.push({t:"kv",k:"Cliente",v:q.cl});if(q.mod)B.push({t:"kv",k:"Aparelho",v:q.mod});B.push({t:"h",v:"Serviços"});items.forEach(function(i){B.push({t:"kv",k:i.nome,v:R2((+i.peca||0)+(+i.mo||0))})});B.push({t:"line"});if(d>0){B.push({t:"kv",k:"Subtotal",v:R2(grand)});B.push({t:"kv",k:"Desconto",v:"- "+R2(d)})}B.push({t:"kv",k:"Total",v:R2(grand-d),b:1});
  B.push({t:"h",v:"Condições"});B.push({t:"p",v:(FOOT?FOOT+" ":"")+"Orçamento válido por 10 dias."});if(WON)B.push({t:"p",v:warrShort()});
  buildPDF(B,"Orçamento").then(function(bl){sharePDF(bl,"Orcamento "+slug(q.cl||q.mod)+".pdf",btn)})}
@@ -2205,6 +2214,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221031101 -->
+<!-- versao 20261221031641 -->
 </body>
 </html>
