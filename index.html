@@ -239,6 +239,10 @@ body.isv .priv,body.isv .lucro,body.isv .vcl,body.isv .kpis{display:none!importa
 nav button.pend{position:relative}nav button.pend::after{content:"";position:absolute;top:4px;right:22%;width:9px;height:9px;border-radius:5px;background:#e5484d}
 #ferr .tag{background:var(--bub);color:var(--mute)}#ferr .tag.ok{background:rgba(31,138,91,.15);color:var(--ok)}#ferr .tag.imp{background:rgba(229,72,77,.15);color:#e5484d}
 #ferr input[type=time]{max-width:60%}
+#ferr .dbig{font-size:34px;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
+#ferr .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#ferr .dgrid small,#ferr .dol small,#ferr .cbox>small{display:block;color:var(--mute);font-size:12px}#ferr .dgrid b{font-size:15px}
+#ferr .dchart{width:100%;height:auto;display:block;margin:8px 0 4px}
+#ferr .two label{display:block;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -2342,8 +2346,9 @@ function drawFerr(){var v=document.getElementById("ferr");v.innerHTML="";
  if(FT==="imei")return drawImei(v);
  if(FT==="esim")return drawEsim(v);
  if(FT==="envio")return drawEnvio(v);
+ if(FT==="dolar")return drawDolar(v);
  v.appendChild(mk("h2",0,"Ferramentas"));
- [["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}],["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]].forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
+ [["💵","Cotação do dólar","Dólar comercial e turismo, atualizando sozinho",function(){FT="dolar";drawFerr();v.scrollTop=0}],["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}],["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]].forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
  v.appendChild(mk("p","hint","Novas ferramentas vão aparecer aqui."))}
 function drawImei(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Consulta de IMEI");h.appendChild(mk("small",0,"Restrição por roubo, furto ou extravio (Anatel)"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder="Digite os 15 números do IMEI";x.value=IMV;v.appendChild(x);
@@ -2499,6 +2504,37 @@ function drawTabNova(v){var c=mk("div","cbox");c.appendChild(mk("h3",0,"Lançar 
    cur.forEach(function(e){e.tab=false});P.forEach(function(x){if(x.ref&&(x.tipo==="same"||x.tipo==="upd"))x.ref.tab=true;if(x.tipo==="new"&&x.on!==false)x.novo.tab=true});
    if(k==="pecas")saveS();else saveA();TNPLAN=null;TNTXT="";toast((n?n+" alteraç"+(n===1?"ão aplicada":"ões aplicadas")+" no estoque. ":"")+"Lista do PDF atualizada.",5000);drawFerr()}}
  show();v.appendChild(c)}
+/* cotação do dólar (AwesomeAPI) */
+var DOL={q:null,hist:null,t:0,err:"",tm:0,usd:"",spr:""};try{var d0=JSON.parse(localStorage.getItem("pc_dolar")||"null");if(d0){DOL.q=d0.q;DOL.hist=d0.hist;DOL.t=d0.t}}catch(e){}
+function dolFetch(force){if(!force&&Date.now()-DOL.t<25000)return Promise.resolve();
+ var u="https://economia.awesomeapi.com.br/json/last/USD-BRL,USD-BRLT";
+ var a=fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){DOL.q={c:j.USDBRL,t:j.USDBRLT};DOL.t=Date.now();DOL.err=""});
+ var b=(!DOL.hist||Date.now()-(DOL.hist.t||0)>3600000)?fetch("https://economia.awesomeapi.com.br/json/daily/USD-BRL/30",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(Array.isArray(j))DOL.hist={t:Date.now(),d:j.map(function(x){return {ts:+x.timestamp*1000,v:+x.bid}}).filter(function(x){return x.v>0}).reverse()}}).catch(function(){}):Promise.resolve();
+ return Promise.all([a.catch(function(e){DOL.err="Sem conexão com a cotação agora. Mostrando a última recebida."}),b]).then(function(){try{localStorage.setItem("pc_dolar",JSON.stringify({q:DOL.q,hist:DOL.hist,t:DOL.t}))}catch(e){}})}
+function r4(n){return "R$ "+(+n||0).toLocaleString("pt-BR",{minimumFractionDigits:4,maximumFractionDigits:4})}
+function drawDolar(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;clearInterval(DOL.tm);drawFerr()};var h=mk("h2",0,"Cotação do dólar");h.appendChild(mk("small",0,"Atualiza sozinho a cada minuto"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
+ var box=mk("div");v.appendChild(box);
+ function card(lbl,q,ask){var c=mk("div","cbox dol");if(!q){c.appendChild(mk("p","hint","Carregando…"));return c}var pct=+q.pctChange||0,up=pct>=0;
+  var t=mk("div","ihist");t.appendChild(mk("small",0,lbl));t.appendChild(mk("span","tag "+(up?"imp":"ok"),(up?"▲ ":"▼ ")+String(pct.toFixed(2)).replace(".",",")+"%"));c.appendChild(t);
+  var big=mk("div","dbig",r4(ask?q.ask:q.bid));c.appendChild(big);
+  var g=mk("div","dgrid");[["Compra",q.bid],["Venda",q.ask],["Máxima do dia",q.high],["Mínima do dia",q.low]].forEach(function(z){var d=mk("div");d.appendChild(mk("small",0,z[0]));d.appendChild(mk("b",0,r4(z[1])));g.appendChild(d)});c.appendChild(g);
+  c.appendChild(mk("p","hint","Atualizado: "+(q.create_date?new Date(q.create_date.replace(" ","T")).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"—")));return c}
+ function chart(){var H=DOL.hist&&DOL.hist.d;if(!H||H.length<2)return null;var c=mk("div","cbox");c.appendChild(mk("small",0,"Dólar comercial · últimos 30 dias"));
+  var W=320,Hh=120,mn=Math.min.apply(null,H.map(function(x){return x.v})),mx=Math.max.apply(null,H.map(function(x){return x.v})),rg=(mx-mn)||1,pts=H.map(function(x,i){return [6+i*(W-12)/(H.length-1),Hh-8-(x.v-mn)/rg*(Hh-24)]});
+  var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");sv.setAttribute("viewBox","0 0 "+W+" "+Hh);sv.setAttribute("class","dchart");sv.setAttribute("role","img");sv.setAttribute("aria-label","Gráfico do dólar nos últimos 30 dias, de "+r4(H[0].v)+" a "+r4(H[H.length-1].v));
+  var ar=document.createElementNS(ns,"path");ar.setAttribute("d","M"+pts[0][0]+","+(Hh-4)+" L"+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" L")+" L"+pts[pts.length-1][0]+","+(Hh-4)+" Z");ar.setAttribute("fill","var(--acc)");ar.setAttribute("opacity",".12");sv.appendChild(ar);
+  var ln=document.createElementNS(ns,"polyline");ln.setAttribute("points",pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" "));ln.setAttribute("fill","none");ln.setAttribute("stroke","var(--acc)");ln.setAttribute("stroke-width","2.5");ln.setAttribute("stroke-linejoin","round");sv.appendChild(ln);
+  var lp=pts[pts.length-1],dt=document.createElementNS(ns,"circle");dt.setAttribute("cx",lp[0]);dt.setAttribute("cy",lp[1]);dt.setAttribute("r","4");dt.setAttribute("fill","var(--acc)");sv.appendChild(dt);c.appendChild(sv);
+  var lg=mk("div","ihist");lg.appendChild(mk("span","hint","Mín. "+r4(mn)));lg.appendChild(mk("span","hint","Máx. "+r4(mx)));c.appendChild(lg);return c}
+ function conv(){var c=mk("div","cbox");c.appendChild(mk("h3",0,"Converter"));var q=DOL.q&&DOL.q.c,rate=q?+q.ask:0;
+  var r=mk("div","two"),l1=mk("label",0,"Valor em dólar (US$)"),i1=mk("input","fld");i1.inputMode="decimal";i1.value=DOL.usd;l1.appendChild(i1);var l2=mk("label",0,"Acréscimo % (taxa, frete)"),i2=mk("input","fld");i2.inputMode="decimal";i2.placeholder="0";i2.value=DOL.spr;l2.appendChild(i2);r.appendChild(l1);r.appendChild(l2);c.appendChild(r);
+  var out=mk("div","dbig");out.style.fontSize="26px";out.style.marginTop="10px";c.appendChild(out);var nt=mk("p","hint");c.appendChild(nt);
+  function calc(){DOL.usd=i1.value;DOL.spr=i2.value;var u=num(i1.value),s=num(i2.value),rt=rate*(1+s/100);if(!rate){out.textContent="—";nt.textContent="Sem cotação carregada.";return}out.textContent=u?R2(u*rt):"R$ 0,00";nt.textContent="Usando o dólar comercial de venda: "+r4(rate)+(s?" + "+String(s).replace(".",",")+"% = "+r4(rt):"")}
+  i1.oninput=i2.oninput=calc;calc();[i1,i2].forEach(function(x){x.style.fontSize="18px";x.style.letterSpacing="0"});return c}
+ function paint(){if(FT!=="dolar"||CUR!==9)return;var a=document.activeElement,typing=a&&box.contains(a);if(typing&&box.children.length){var cs=box.querySelectorAll(".dol");return}box.innerHTML="";if(DOL.err)box.appendChild(mk("p","gerr",DOL.err));var Q=DOL.q||{};box.appendChild(card("Dólar comercial",Q.c));box.appendChild(card("Dólar turismo (venda)",Q.t,1));var ch=chart();if(ch)box.appendChild(ch);box.appendChild(conv());
+  var rf=mk("button","btn","Atualizar agora");rf.onclick=function(){rf.textContent="Atualizando…";dolFetch(true).then(paint)};box.appendChild(rf);
+  var src=mk("p","hint","Fonte: AwesomeAPI (economia.awesomeapi.com.br). O comercial é o valor de mercado; o turismo é o de casas de câmbio, mais caro.");box.appendChild(src)}
+ paint();dolFetch(true).then(paint);clearInterval(DOL.tm);DOL.tm=setInterval(function(){if(FT!=="dolar"||CUR!==9||document.visibilityState!=="visible"){if(FT!=="dolar")clearInterval(DOL.tm);return}dolFetch(true).then(paint)},60000)}
 /* nuvem: banco de dados na sua conta Claude */
 var LOCALMODE=false,CDB=null,CROOT=null,CASSETS=null,CWAIT=true,CERR="",CUR=1,PEND=0,CTIMEOUT=false,CFG={last:null,touched:false,timer:0,busy:false};
 var LISTS={apar:{get:function(){return APAR},put:function(a){APAR=a},save:function(){saveA()}},cob:{get:function(){return COB},put:function(a){COB=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveCob()}},vend:{get:function(){return VEND},put:function(a){VEND=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveV()}},emp:{get:function(){return EMP?[EMP]:[]},put:function(a){EMP=a[0]||null},save:function(){saveE()}},batal:{get:function(){return BATAL||[]},put:function(a){BATAL=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveBA()}},bsol:{get:function(){return BSOL},put:function(a){BSOL=a},save:function(){saveBS()}},resp:{get:function(){return RESP||[]},put:function(a){RESP=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveR()}},stock:{get:function(){return S},put:function(a){S=a},save:function(){saveS()}},os:{get:function(){return O},put:function(a){O=a.sort(function(x,y){return (y.num||0)-(x.num||0)})},save:function(){saveO()}},envio:{get:function(){return ENV},put:function(a){ENV=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveEnv()}},imei:{get:function(){return IMEIS},put:function(a){IMEIS=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveI()}},hist:{get:function(){return H},put:function(a){H=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveH()}}};
@@ -2531,7 +2567,7 @@ function cwrite(k,id,e){var L=LISTS[k];if(L.pend[id]){L.pend[id].again=true;retu
 function ccfg(){CFG.touched=true;if(CFG.last!==null||!CROOT)dset("cfg",true);if(!CROOT||CFG.last===null)return;clearTimeout(CFG.timer);CFG.timer=setTimeout(function(){CFG.timer=0;var b={w:WARR,on:WON,a:ADJ,d:WD},j=cj(b);if(j===CFG.last)return;CFG.last=j;PEND++;cmark();CROOT.set(b).then(function(){cok();dset("cfg",false)},function(e){CFG.last="";cfail(e)})},400)}
 function busyNow(){var L=0;Object.keys(LISTS).forEach(function(k){L+=Object.keys(LISTS[k].pend).length+(LISTS[k].timer?1:0)});return L>0||CFG.timer}
 function osDirty(){var f=document.getElementById("osnew");if(DR.fotos.length)return true;if(!f)return false;return [].some.call(f.querySelectorAll("input:not([type=checkbox]):not([type=file]),textarea"),function(i){return i.value&&i.value!=="0"})||[].some.call(f.querySelectorAll("input[type=checkbox]"),function(c){return c.checked})}
-function redraw(){drawHist();var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(sv.contains(a)||ov.contains(a));if(typing)return;if(CUR===3)drawStock();if(CUR===4&&!osDirty())drawOS();if(CUR===5&&!REDIT)drawCaro();if(CUR===6&&!BV.edit)drawBanc();if(CUR===7&&!document.querySelector("#caixa .emp :focus")&&!document.querySelector("#caixa input:focus"))drawCaixa();if(CUR===8&&!document.querySelector("#atac input:focus,#atac select:focus"))drawAtac();if(CUR===9&&!document.querySelector("#ferr input:focus,#ferr textarea:focus")&&!(FT==="envio"&&(TNPLAN||TNTXT)))drawFerr();drawBHome()}
+function redraw(){drawHist();var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(sv.contains(a)||ov.contains(a));if(typing)return;if(CUR===3)drawStock();if(CUR===4&&!osDirty())drawOS();if(CUR===5&&!REDIT)drawCaro();if(CUR===6&&!BV.edit)drawBanc();if(CUR===7&&!document.querySelector("#caixa .emp :focus")&&!document.querySelector("#caixa input:focus"))drawCaixa();if(CUR===8&&!document.querySelector("#atac input:focus,#atac select:focus"))drawAtac();if(CUR===9&&!document.querySelector("#ferr input:focus,#ferr textarea:focus")&&!(FT==="envio"&&(TNPLAN||TNTXT))&&FT!=="dolar")drawFerr();drawBHome()}
 function csub(k){var L=LISTS[k];CROOT.collection(k).onSnapshot(function(snap){
  var docs={},m={};snap.docs.forEach(function(d){var b=d.data();if(!b)return;var c=JSON.parse(JSON.stringify(b));docs[d.id]=c;m[d.id]=cj(c)});
  if(L.last===null){if(snap.metadata.fromCache)return;
@@ -2738,6 +2774,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221063124 -->
+<!-- versao 20261221063500 -->
 </body>
 </html>
