@@ -92,8 +92,8 @@ nav button{font-size:13px;padding:9px 2px}
 .pchip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:4px 4px 0 0;color:var(--mute)}
 .exd{margin-top:8px;font-size:13px;color:var(--mute)}.exd .ln{font-size:13px}
 #sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 30px);display:none}
-#sheet .fld,#caixa .fld{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
-#sheet label,#caixa label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+#sheet .fld,#caixa .fld,#atac .fld{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
+#sheet label,#caixa label,#atac label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
 #sheet .it{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
 #sheet .it .nm{grid-column:1/4}#sheet .it .acts{grid-column:1/4;margin-top:0}
 #sheet .pg{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
@@ -2309,6 +2309,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221034020 -->
+<!-- versao 20261221034139 -->
 </body>
 </html>
