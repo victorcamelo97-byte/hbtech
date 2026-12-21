@@ -590,7 +590,7 @@ function drawSheet(){var sh=document.getElementById("sheet");sh.innerHTML="";var
  var ac2=mk("div","acts"),sv=mk("button","btn pri","Salvar no caixa"),cn=mk("button","btn","Cancelar");cn.onclick=closeSheet;
  sv.onclick=function(){D.itens=D.itens.filter(function(i){return (i.nome||"").trim()||i.peca||i.mo});if(!D.itens.length){pw.textContent="Adicione pelo menos um serviço com valor.";return}
   var c=calc(D);D.pag=D.pag.filter(function(p){return p.v>0});if(!D.pag.length)D.pag=[{f:"Pix",v:c.total}];D.total=c.total;
-  if(D.baixa)D.itens.forEach(function(i){if(!i.sid)return;var st=S.filter(function(e){return e.id===i.sid})[0];if(st)st.qtd=Math.max(0,(+st.qtd||0)-1)});if(D.baixa&&D.itens.some(function(i){return i.sid}))saveS();
+  if(D.baixa)D.itens.forEach(function(i){if(!i.sid)return;var st=S.filter(function(e){return e.id===i.sid})[0];if(st){st.qtd=Math.max(0,(+st.qtd||0)-1);i.bx=1}});D.bxv=1;if(D.baixa&&D.itens.some(function(i){return i.sid}))saveS();
   var rec=JSON.parse(JSON.stringify(D));delete rec.baixa;VEND.unshift(rec);saveV();
   if(D.osid){var o=O.filter(function(x){return x.id===D.osid})[0];if(o){o.vid=rec.id;if(o.status!=="Entregue")o.status="Entregue";saveO()}}
   closeSheet();tab(7)};
@@ -631,7 +631,7 @@ function drawCaixa(){var v=document.getElementById("caixa");v.innerHTML="";v.cla
    (x.pag||[]).forEach(function(p){r.appendChild(mk("span","pchip",p.f+" "+R2(p.v)))});
    var dt=mk("div","exd");dt.hidden=true;(x.itens||[]).forEach(function(i){var ln=mk("div","ln");ln.appendChild(mk("span",0,i.nome||"Serviço"));ln.appendChild(mk("span",0,R2((+i.peca||0)+(+i.mo||0))));dt.appendChild(ln)});
    [["Custo das peças",c.cu],["Lucro nas peças",c.lp],["Lucro na mão de obra",c.lm]].concat(c.desc?[["Desconto",-c.desc]]:[]).concat(c.taxa?[["Taxa do cartão",-c.taxa]]:[]).concat([["Lucro",c.lucro]]).forEach(function(z){var ln=mk("div","ln");ln.appendChild(mk("span",0,z[0]));ln.appendChild(mk("b",0,R2(z[1])));dt.appendChild(ln)});
-   var ac=mk("div","acts"),rp=mk("button","btn","Recibo em PDF"),dl=mk("button","btn","Apagar"),arm=false;rp.onclick=function(){pdfRecibo(x,rp)};dl.onclick=function(){if(!arm){arm=true;dl.textContent="Toque de novo para apagar";dl.style.color="#e5484d";setTimeout(function(){arm=false;dl.textContent="Apagar";dl.style.color=""},3000);return}VEND=VEND.filter(function(y){return y!==x});saveV();drawCaixa()};ac.appendChild(rp);ac.appendChild(dl);dt.appendChild(ac);
+   var ac=mk("div","acts"),rp=mk("button","btn","Recibo em PDF"),dl=mk("button","btn","Cancelar venda"),arm=false;rp.onclick=function(){pdfRecibo(x,rp)};var dev=(x.itens||[]).filter(function(i){return i.sid&&(x.bxv?i.bx:true)&&S.some(function(e){return e.id===i.sid})});dl.onclick=function(){if(!arm){arm=true;dl.textContent=dev.length?"Cancelar e devolver "+dev.length+" peça(s) ao estoque? Toque de novo":"Toque de novo para cancelar";dl.style.color="#e5484d";setTimeout(function(){arm=false;dl.textContent="Cancelar venda";dl.style.color=""},3500);return}dev.forEach(function(i){var st=S.filter(function(e){return e.id===i.sid})[0];if(st)st.qtd=(+st.qtd||0)+1});if(dev.length)saveS();if(x.osid){var o=O.filter(function(z){return z.id===x.osid})[0];if(o&&o.vid===x.id){delete o.vid;saveO()}}VEND=VEND.filter(function(y){return y!==x});saveV();drawCaixa()};ac.appendChild(rp);ac.appendChild(dl);dt.appendChild(ac);
    r.appendChild(dt);t.style.cursor="pointer";t.onclick=function(){dt.hidden=!dt.hidden};xb.appendChild(r)});v.appendChild(xb)}
  drawEmp(v)}
 function drawEmp(v){var E=emp(),g=mk("div","cbox emp");g.appendChild(mk("h3",0,"Dados da empresa (saem no PDF)"));
@@ -891,6 +891,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221024012 -->
+<!-- versao 20261221024408 -->
 </body>
 </html>
