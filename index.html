@@ -2630,6 +2630,23 @@ function drawBusca(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.set
  sv.onclick=function(){var q=x.value.trim(),val=num(ip.value);if(!q){er.textContent="Digite o produto lá em cima.";x.focus();return}if(!(val>0)){er.textContent="Digite o preço.";ip.focus();return}er.textContent="";
   PRC.unshift({id:"pr"+Date.now()+"-"+Math.floor(Math.random()*1e4),t:Date.now(),q:q,site:ss.value,v:val,cond:ic.value.trim(),link:il.value.trim(),por:ME?(ME.nome||ME.email):""});savePrc();ip.value="";ic.value="";il.value="";toast("Preço anotado.");list()};
  fill()}
+/* leitor de código de barras Code 128 em imagem (print da tela) */
+var C128=["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","233111"];
+var C128M={};C128.forEach(function(p,i){C128M[p]=i});
+function c128sym(r,i){if(i+6>r.length)return -1;var s=0;for(var k=0;k<6;k++)s+=r[i+k];var u=s/11,p="",t=0;for(k=0;k<6;k++){var m=Math.max(1,Math.min(4,Math.round(r[i+k]/u)));p+=m;t+=m}if(t!==11)return -1;var v=C128M[p];return v===undefined?-1:v}
+function c128row(r){var out=[];for(var i=0;i+6<=r.length;i+=2){var st=c128sym(r,i);if(st<103||st>105)continue;var j=i+6,vals=[st],ok=false;while(j+6<=r.length){var v=c128sym(r,j);if(v<0)break;vals.push(v);j+=6;if(v===106){ok=true;break}}
+  if(!ok||vals.length<4)continue;var data=vals.slice(1,-2),ck=vals[vals.length-2],sum=st;data.forEach(function(v,k){sum+=v*(k+1)});if(sum%103!==ck)continue;
+  var set=st===105?"C":st===104?"B":"A",txt="";data.forEach(function(v){if(set==="C"){if(v<100)txt+=(v<10?"0":"")+v;else if(v===100)set="B";else if(v===101)set="A"}else{if(v===99)set="C";else if(v===100&&set==="A")set="B";else if(v===101&&set==="B")set="A";else if(v<96)txt+=String.fromCharCode(set==="B"?v+32:(v<64?v+32:v-64))}});
+  if(txt)out.push(txt);i=j}return out}
+function c128img(img){var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0);var d=x.getImageData(0,0,W,H).data,found={};
+ for(var y=0;y<H;y+=2){var v=new Float32Array(W);for(var px=0;px<W;px++){var o=(y*W+px)*4;v[px]=1-(d[o]*299+d[o+1]*587+d[o+2]*114)/255000}
+  var edges=[];for(px=0;px<W-1;px++){var a0=v[px]-0.5,a1=v[px+1]-0.5;if((a0<0)!==(a1<0)){edges.push({p:px+(a0/(a0-a1)),dark:a1>=0})}}
+  var k0=-1;for(var e=0;e<edges.length;e++){if(edges[e].dark&&e>0){k0=e;break}}if(k0<0)continue;
+  var runs=[];for(e=k0;e<edges.length-1;e++)runs.push(edges[e+1].p-edges[e].p);
+  if(runs.length<20)continue;
+  for(var s0=0;s0<2;s0++){c128row(s0?runs.slice(1):runs).forEach(function(t){found[t]=(found[t]||0)+1})}}
+ return Object.keys(found).filter(function(k){return found[k]>=2})}
+
 /* ===== testador de iPhone ===== */
 var LAUDOS=[];try{LAUDOS=JSON.parse(localStorage.getItem("pc_laudo")||"[]")||[]}catch(e){}
 function saveLaudo(){try{localStorage.setItem("pc_laudo",JSON.stringify(LAUDOS))}catch(e){}csync("laudo")}
@@ -2728,6 +2745,8 @@ var TRUN={
   dl.onclick=function(){try{navigator.clipboard.writeText("*#06#").catch(function(){})}catch(e){}setTimeout(function(){ask.style.display="block"},600)};
   sim.onclick=function(){R("ok","*#06# mostrou IMEI/EID");ask.style.display="none";help.style.display="none"};
   nao.onclick=function(){help.style.display="block";S("O iPhone bloqueou a discagem automática. Cole o código no Telefone (já está copiado) e depois toque em Sim.")};
+  var rd=mk("label","btn","📷 Ler o print da tela do *#06#"),fi=mk("input");fi.type="file";fi.accept="image/*";fi.hidden=true;rd.appendChild(fi);a.appendChild(rd);
+  a.appendChild(mk("p","hint","Com a tela do IMEI aberta, tire um print (botão lateral + volume para cima), volte aqui e toque em Ler o print: o app lê os códigos de barras e preenche IMEI e EID sozinho."));
   var det=mk("details","tdet"),sm=mk("summary",0,"Conferir os números (opcional)");det.appendChild(sm);a.appendChild(det);
   function f(l,ph){var lb=mk("label",0,l),x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder=ph;lb.appendChild(x);det.appendChild(lb);return x}
   var i1=f("IMEI (ou IMEI 1)","15 números"),i2=f("IMEI 2 (se tiver)","15 números"),ie=f("EID (modelos com eSIM)","32 números, começa com 89");
@@ -2741,6 +2760,11 @@ var TRUN={
    if(o1&&!TST.imei)TST.imei=d1;it.val2=JSON.stringify({i1:d1,i2:d2,e:de});
    if(o1&&o2!==false&&oe!==false)R("ok","IMEI "+d1+(d2?" / "+d2:"")+(de?" · EID ok":""));else if(o1===false||o2===false||oe===false)S("Número inválido: confira a digitação. IMEI vazio, zerado ou diferente da caixa indica problema de placa.",false)}
   [i1,i2,ie].forEach(function(x){x.oninput=chk});if(old.i1)chk();
+  fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;S("Lendo o print…");var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var L=[];try{L=c128img(im)}catch(e){}URL.revokeObjectURL(u);fi.value="";
+    var ims=L.filter(function(t){return /^\d{15}$/.test(t)&&luhnOk(t)}),eid=L.filter(function(t){return /^89\d{30}$/.test(t)})[0];
+    if(!ims.length&&!eid){S("Não achei os códigos de barras nesse print. Tire o print com a tela do *#06# inteira aberta e tente de novo.",false);return}
+    if(ims[0])i1.value=ims[0];if(ims[1])i2.value=ims[1];if(eid)ie.value=eid;det.open=true;chk();toast("Lido do print: "+ims.length+" IMEI"+(ims.length===1?"":"s")+(eid?" e o EID":"")+".",4000)};
+   im.onerror=function(){S("Não consegui abrir essa imagem.",false)};im.src=u};
   var an=mk("button","btn","🔎 Consultar este IMEI na Anatel");an.onclick=function(){var d=i1.value.replace(/\D/g,"")||(TST.imei||"").replace(/\D/g,"");if(!luhnOk(d)){det.open=true;i1.focus();return}try{navigator.clipboard.writeText(d).catch(function(){})}catch(e){}window.open(ANATEL_URL,"_blank","noopener")};det.appendChild(an)},
  camtras:function(a,S,R){tCam(a,S,R,"environment")},
  camfront:function(a,S,R){tCam(a,S,R,"user")},
@@ -3040,6 +3064,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221073830 -->
+<!-- versao 20261221074227 -->
 </body>
 </html>
