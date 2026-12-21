@@ -239,12 +239,14 @@ function dbLoad(){dbOpen(function(){if(!IDB){mark(LSOK);return}
  tx.oncomplete=function(){if(!DIRTY){if(got.stock){S=got.stock.s||[];ADJ=got.stock.a||0}if(got.os)O=got.os;if(got.cfg){WARR=got.cfg.w;WON=got.cfg.on}if(got.hist)H=got.hist}
   dbSet("stock",{s:S,a:ADJ});dbSet("os",O);dbSet("cfg",{w:WARR,on:WON});dbSet("hist",H);drawHist()}})}
 function saveH(){try{localStorage.setItem("pc_hist",JSON.stringify(H))}catch(e){}dbSet("hist",H);csync("hist")}
-function logH(t,m){var n=Date.now();H.unshift({id:String(n),t:n,q:t,m:m});if(H.length>300)H.length=300;saveH();drawHist()}
-function drawHist(){var h=document.getElementById("hist");if(!h)return;h.innerHTML="";document.getElementById("hcount").textContent=H.length?H.length+" salvos":"";
+function logH(t,m){var n=Date.now();H.unshift({id:n+"-"+Math.floor(Math.random()*1e6),t:n,q:t,m:m});if(H.length>300)H.length=300;saveH();drawHist()}
+var HALL=false;function drawHist(){var h=document.getElementById("hist");if(!h)return;h.innerHTML="";document.getElementById("hcount").textContent=H.length?H.length+" salvos":"";
  if(!H.length){h.appendChild(mk("p","hint","Os orçamentos que você montar ficam guardados aqui."));return}
- H.slice(0,10).forEach(function(e){var c=mk("div","q");c.style.maxWidth="100%";c.style.marginBottom="10px";c.appendChild(mk("div","hint",new Date(e.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})));
+ H.slice(0,HALL?H.length:10).forEach(function(e){var c=mk("div","q");c.style.maxWidth="100%";c.style.marginBottom="10px";c.appendChild(mk("div","hint",new Date(e.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})));
   var m=mk("div",0,e.m.replace(/\*/g,""));m.style.whiteSpace="pre-wrap";m.style.fontSize="14px";c.appendChild(m);
-  var ac=mk("div","acts"),a=mk("a","pri","Enviar no WhatsApp"),b=mk("button","btn","Copiar");a.target="_blank";a.rel="noopener";a.href="https://wa.me/?text="+encodeURIComponent(e.m);b.onclick=function(){copy(e.m,b)};ac.appendChild(a);ac.appendChild(b);c.appendChild(ac);h.appendChild(c)})}
+  var ac=mk("div","acts"),a=mk("a","pri","Enviar no WhatsApp"),b=mk("button","btn","Copiar");a.target="_blank";a.rel="noopener";a.href="https://wa.me/?text="+encodeURIComponent(e.m);b.onclick=function(){copy(e.m,b)};ac.appendChild(a);ac.appendChild(b);var dl=mk("button","btn","Apagar"),arm=false;dl.setAttribute("aria-label","Apagar este orçamento");dl.onclick=function(){if(!arm){arm=true;dl.textContent="Toque de novo para apagar";dl.style.color="#e5484d";setTimeout(function(){arm=false;dl.textContent="Apagar";dl.style.color=""},3000);return}H=H.filter(function(x){return x!==e});saveH();drawHist()};ac.appendChild(dl);c.appendChild(ac);h.appendChild(c)});
+ var ft=mk("div","acts");if(H.length>10){var tg=mk("button","btn",HALL?"Ver menos":"Ver todos ("+H.length+")");tg.onclick=function(){HALL=!HALL;drawHist()};ft.appendChild(tg)}
+ var da=mk("button","btn","Apagar todos"),arm2=false;da.onclick=function(){if(!arm2){arm2=true;da.textContent="Apagar os "+H.length+" orçamentos? Toque de novo";da.style.color="#e5484d";setTimeout(function(){arm2=false;da.textContent="Apagar todos";da.style.color=""},3000);return}H=[];saveH();drawHist()};ft.appendChild(da);h.appendChild(ft)}
 function exportAll(){return JSON.stringify({app:"hbtech",v:1,t:Date.now(),stock:{s:S,a:ADJ},os:O,cfg:{w:WARR,on:WON},hist:H})}
 function backupCard(){var c=mk("div","xc"),d=mk("div");d.style.flex="1";d.appendChild(mk("b",0,"Backup dos dados"));var sm=mk("small",0,"Guarda uma cópia de estoque, ordens e orçamentos em um arquivo.");d.appendChild(sm);
  var ac=mk("div","acts"),b1=mk("button","btn","Baixar cópia"),b2=mk("label","btn","Restaurar cópia"),fi=mk("input");fi.type="file";fi.accept=".json,application/json";fi.hidden=true;b2.appendChild(fi);
@@ -426,6 +428,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221001019 -->
+<!-- versao 20261221003535 -->
 </body>
 </html>
