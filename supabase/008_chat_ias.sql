@@ -1,0 +1,4 @@
+-- Chat com as IAs na área secreta (banco aplicado em 2026-12-22; servidor em funcao-ia.ts)
+-- tabelas ia_* e secreta_log: sem acesso direto; tudo por ia_ler / ia_editar com a área aberta
+-- ia_porteiro: 6 mensagens por minuto, 200 por dia e limite de gasto do mês
+-- chaves (openai, anthropic, gemini, xai): só gravadas, nunca lidas pelo app
