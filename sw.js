@@ -1,4 +1,4 @@
-const V="hbtech-20261222095025";
+const V="hbtech-20261222154706";
 const FILES=["./","index.html","manifest.json","icon-180.png","icon-192.png","icon-512.png","logo-hbtech.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=="hbtech-lib"&&k!=="hbtech-fotos").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
