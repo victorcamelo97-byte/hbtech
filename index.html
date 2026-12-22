@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WC3D7YeEYRVMxIfHdpindttXOBDEb6Ob5SSNnRSM3gs=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://economia.awesomeapi.com.br; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -409,7 +411,7 @@ function R2(n){n=Math.round(n*100)/100;return n%1===0?R(n):"R$ "+n.toLocaleStrin
 function copy(t,b){var done=function(){var o=b.textContent;b.textContent="Copiado";setTimeout(function(){b.textContent=o},1500)};
 try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
 function fb(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(x)}}
-function send(){var v=inp.value.trim();if(!v)return;if(secTalvez(v)){inp.value="";inp.blur();var volta=function(){bub(v,"me");build(v)};rpc("secreta_abrir",{p_senha:v}).then(function(r){if(r==="ok")secAbrir();else if(r==="bloqueado")toast("Muitas tentativas. Espere 10 minutos.",5000);else volta()},function(){if(navigator.onLine===false)toast("Sem internet agora.");volta()});return}bub(v,"me");inp.value="";build(v)}
+function send(){var v=inp.value.trim();if(!v)return;if(secTalvez(v)){inp.value="";inp.blur();var volta=function(){bub(v,"me");build(v)};rpc("secreta_abrir",{p_senha:v}).then(function(r){if(r==="ok")secAbrir();else if(r==="bloqueado")toast("Muitas tentativas. Bloqueado por até 1 hora.",5000);else volta()},function(){if(navigator.onLine===false)toast("Sem internet agora.");volta()});return}bub(v,"me");inp.value="";build(v)}
 document.getElementById("go").onclick=send;
 inp.addEventListener("keydown",function(e){if(e.key==="Enter")send()});
 var ch=document.createElement("div");
@@ -594,7 +596,7 @@ function drawBanc(){var v=document.getElementById("banc");v.innerHTML="";
 function bViewer(parent,sol,editing,onTap,onDel){
  var L=imgsOf(sol);if((BV.ph||0)>=L.length)BV.ph=0;
  var strip=null;
- function drawStrip(){if(!strip)return;strip.innerHTML="";L.forEach(function(u,k){var w=mk("span","th"+(k===BV.ph?" cur":""));var t=u?mk("img"):mk("div","nimg","?");if(u){t.src=u;t.alt="Foto "+(k+1)}w.appendChild(t);w.onclick=function(){show(k)};w.setAttribute("role","button");w.setAttribute("aria-label","Ver foto "+(k+1));
+ function drawStrip(){if(!strip)return;strip.innerHTML="";L.forEach(function(u,k){var w=mk("span","th"+(k===BV.ph?" cur":""));var t=u?mk("img"):mk("div","nimg","?");if(u){setFoto(t,u);t.alt="Foto "+(k+1)}w.appendChild(t);w.onclick=function(){show(k)};w.setAttribute("role","button");w.setAttribute("aria-label","Ver foto "+(k+1));
   if(editing&&onDel){var x=mk("button","btn","×");x.setAttribute("aria-label","Remover foto "+(k+1));var arm=false;x.onclick=function(ev){ev.stopPropagation();if(!arm){arm=true;x.textContent="?";x.style.color="#e5484d";setTimeout(function(){arm=false;x.textContent="×";x.style.color=""},2500);return}onDel(k)};w.appendChild(x)}
   strip.appendChild(w)})}
  if(L.length>1||editing){strip=mk("div","bstrip");parent.appendChild(strip)}
@@ -603,7 +605,7 @@ function bViewer(parent,sol,editing,onTap,onDel){
  var mks=[];
  function place(){mks.forEach(function(m){if(m)m.remove()});mks=[];(sol.pts||[]).forEach(function(p,i){if(p.x==null||(p.pi||0)!==BV.ph)return;var m=mk("div","mk");m.style.left=(p.x*100)+"%";m.style.top=(p.y*100)+"%";m.appendChild(mk("div","lb",(p.n||"Ponto")+(p.ref?" · "+p.ref:"")));m.appendChild(mk("div","ring"));inn.appendChild(m);mks[i]=m})}
  function setZ(z,cx,cy){z=Math.max(1,Math.min(6,z));var r=box.getBoundingClientRect();cx=cx==null?r.width/2:cx;cy=cy==null?r.height/2:cy;var fx=(box.scrollLeft+cx)/(inn.offsetWidth||1),fy=(box.scrollTop+cy)/(inn.offsetHeight||1);BV.z=z;inn.style.width=(z*100)+"%";box.scrollLeft=fx*inn.offsetWidth-cx;box.scrollTop=fy*inn.offsetHeight-cy;zl.textContent=(L.length>1?"Foto "+(BV.ph+1)+" de "+L.length+" · ":"")+Math.round(z*100)+"%"+(editing?" · toque na placa para marcar o ponto selecionado":"")}
- function show(k){BV.ph=k;var u=L[k]||"";im.src=u;box.style.display=u?"":"none";miss.style.display=u?"none":"";drawStrip();place();setZ(BV.z||1)}
+ function show(k){BV.ph=k;var u=L[k]||"";miss.textContent=u?"Não consegui abrir a foto. Confira a internet e toque nela de novo.":"Esta foto não está disponível neste aparelho.";setFoto(im,u,function(){box.style.display="none";miss.style.display=""});box.style.display=u?"":"none";miss.style.display=u?"none":"";drawStrip();place();setZ(BV.z||1)}
  zm.onclick=function(){setZ(BV.z/1.5)};zp.onclick=function(){setZ(BV.z*1.5)};
  if(editing)inn.addEventListener("click",function(e){var r=im.getBoundingClientRect();var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;onTap(x,y);place()});
  im.onload=function(){setZ(BV.z||1)};show(BV.ph||0);
@@ -2205,7 +2207,8 @@ function drawEmp(v){var E=emp(),g=mk("div","cbox emp");g.appendChild(mk("h3",0,"
  ac.appendChild(up);ac.appendChild(gn);ac.appendChild(cl);g.appendChild(ac);g.appendChild(mk("p","hint","Desenhe com o dedo, use a foto da sua assinatura no papel (o fundo branco é removido) ou gere uma assinatura com o seu nome."));
  v.appendChild(g)}
 /* PDF */
-function loadImg(src){return new Promise(function(res){if(!src)return res(null);var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
+function loadImg(u0){return fotoSrc(u0).catch(function(){return null}).then(loadImg0)}
+function loadImg0(src){return new Promise(function(res){if(!src)return res(null);var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
 function buildPDF(blocks,title){var E=emp(),W=1654,Hh=2339,M=120;return Promise.all([loadImg(E.logo),loadImg(E.assin)].concat(blocks.filter(function(b){return b.t==="img"}).map(function(b){return loadImg(b.src).then(function(i){b.im=i})}))).then(function(r){var logo=r[0],sig=r[1],pages=[],c,x,y;
  function np(){c=document.createElement("canvas");c.width=W;c.height=Hh;x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,Hh);x.fillStyle="#111";y=M;pages.push(c);
   var lx=M;if(logo){var h=150,w=logo.width*h/logo.height;if(w>360){w=360;h=logo.height*w/logo.width}x.drawImage(logo,M,y,w,h);lx=M+w+40}
@@ -2291,7 +2294,7 @@ function drawOS(){
  var ck=[];EST.forEach(function(x){var l=mk("label","ck"),c=mk("input");c.type="checkbox";l.appendChild(c);l.appendChild(document.createTextNode(" "+x));ck.push([c,x]);g.appendChild(l)});
  var fo=mk("label",0,"Observações"),to=mk("textarea");to.rows=2;fo.style.marginTop="8px";fo.appendChild(to);g.appendChild(fo);
  var ph=mk("div"),fi=mk("input"),pb=mk("label",0,"Fotos do aparelho (câmera ou galeria, até 6)");fi.type="file";fi.accept="image/*";fi.multiple=true;pb.appendChild(fi);g.appendChild(pb);g.appendChild(ph);
- function thumbs(){ph.innerHTML="";DR.fotos.forEach(function(u,i){var w=mk("span","th"),im=mk("img");im.src=u;im.alt="Foto "+(i+1);var x=mk("button","btn","×");x.setAttribute("aria-label","Remover foto "+(i+1));x.onclick=function(){DR.fotos.splice(i,1);thumbs()};w.appendChild(im);w.appendChild(x);ph.appendChild(w)})}
+ function thumbs(){ph.innerHTML="";DR.fotos.forEach(function(u,i){var w=mk("span","th"),im=mk("img");setFoto(im,u);im.alt="Foto "+(i+1);var x=mk("button","btn","×");x.setAttribute("aria-label","Remover foto "+(i+1));x.onclick=function(){DR.fotos.splice(i,1);thumbs()};w.appendChild(im);w.appendChild(x);ph.appendChild(w)})}
  fi.onchange=function(){Array.prototype.slice.call(fi.files).slice(0,6-DR.fotos.length).forEach(function(f){shrink(f,function(u){DR.fotos.push(u);thumbs()})});fi.value=""};thumbs();
  var sb=mk("button","btn pri","Salvar ordem de serviço");sb.style.marginTop="10px";
  sb.onclick=function(){if(!fc.inp.value.trim()&&!fa.inp.value.trim()){fc.inp.focus();return}
@@ -2307,7 +2310,7 @@ function drawOS(){
   if(o.defeito)r.appendChild(mk("div","hint","Defeito: "+o.defeito));
   if(o.est.length)r.appendChild(mk("div","hint","Estado: "+o.est.join(", ")));
   if(o.senha)r.appendChild(mk("div","hint","Senha: "+o.senha+" (só você vê)"));
-  if(o.fotos.length){var pw=mk("div");o.fotos.forEach(function(u,i){var im=mk("img","tt");im.src=u;im.alt="Foto "+(i+1)+" da OS "+o.num;pw.appendChild(im)});r.appendChild(pw)}
+  if(o.fotos.length){var pw=mk("div");o.fotos.forEach(function(u,i){var im=mk("img","tt");setFoto(im,u);im.alt="Foto "+(i+1)+" da OS "+o.num;pw.appendChild(im)});r.appendChild(pw)}
   var sl=mk("select");ST.forEach(function(s){var op=mk("option",0,s);op.value=s;if(s===o.status)op.selected=true;sl.appendChild(op)});sl.setAttribute("aria-label","Status da OS "+o.num);
   var ac=mk("div","acts"),a1=mk("a","pri","Enviar comprovante"),a2=mk("a",0,"Avisar status");
   a1.target=a2.target="_blank";a1.rel=a2.rel="noopener";a1.href=wlink(o,recibo(o));a2.href=wlink(o,aviso(o));
@@ -2958,9 +2961,9 @@ function csub(k){var L=LISTS[k];CROOT.collection(k).onSnapshot(function(snap){
  var arr2=Object.keys(docs).map(function(id){var d=docs[id],o=loc[id];if(k==="os"&&o&&o.fotos&&o.fotos.some(function(u){return String(u).indexOf("data:")===0}))d.fotos=o.fotos;if(k==="bsol"&&o){var li=imgsOf(o),di=imgsOf(d);di.forEach(function(u,i){if(!u&&li[i])di[i]=li[i]})}return d});
  L.last=m;L.put(arr2);L.save();redraw()},function(){CTIMEOUT=true;cmark()})}
 /* ===== contas, perfis e autorização (Supabase) ===== */
-var SB_URL="https://sbgrstbmqefevhpkpnpp.supabase.co",SB_KEY="sb_publishable_pomJPfqH9f0O-hq3SfVHcQ_ZZH1t51R",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
+var SB_URL="https://sbgrstbmqefevhpkpnpp.supabase.co",SB_KEY="sb_publishable_pomJPfqH9f0O-hq3SfVHcQ_ZZH1t51R",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js",SB_SRI="sha256-zWssIBVNVpoGsY8+c0k9sOLVmyrkTdgxegRqhhPKUkY=";
 var SBC=null,ME=null,ISV=false,ISA=false,SBX=null,PEDS=[],PEDQ=[],PEDSHOW=false,TEAM=[];
-function sbLib(){return new Promise(function(ok,no){if(window.supabase&&supabase.createClient)return ok();var s=document.createElement("script");s.src=SB_LIB;s.onload=function(){window.supabase&&supabase.createClient?ok():no(new Error("lib"))};s.onerror=function(){no(new Error("lib"))};document.head.appendChild(s)})}
+function sbLib(){return new Promise(function(ok,no){if(window.supabase&&supabase.createClient)return ok();var s=document.createElement("script");s.src=SB_LIB;s.integrity=SB_SRI;s.crossOrigin="anonymous";s.onload=function(){window.supabase&&supabase.createClient?ok():no(new Error("lib"))};s.onerror=function(){no(new Error("lib"))};document.head.appendChild(s)})}
 function sbErr(r){var m=(r&&r.error&&(r.error.message||r.error.msg))||"erro",e=new Error(m);e.code=/precisa_admin|sem_acesso/.test(m)?"perm":(r.error.code||"erro");return e}
 function rpc(n,a){return SBC.rpc(n,a).then(function(r){if(r.error)throw sbErr(r);return r.data})}
 function toast(t,ms){var d=document.getElementById("hbtoast");if(!d){d=mk("div");d.id="hbtoast";d.setAttribute("role","status");document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){d.style.display="none"},ms||3500)}
@@ -2986,9 +2989,21 @@ function sbShim(){var tbl=ISV?"docs_pub":"docs",cache={},subs={},cfgSubs=[],read
  return root}
 var SBASSETS={upload:function(blob){var p=ME.id+"/"+Date.now()+"-"+Math.floor(Math.random()*1e6)+".jpg";return SBC.storage.from("fotos").upload(p,blob,{contentType:blob.type||"image/jpeg",upsert:false}).then(function(r){if(r.error)throw sbErr(r);return {url:SBC.storage.from("fotos").getPublicUrl(p).data.publicUrl}})}};
 
+/* fotos privadas: o endereço guardado é só o nome; a imagem vem por link temporário */
+var FOTOPRE="/storage/v1/object/public/fotos/",FOTOM={},FOTOG=null;
+function fotoPath(u){u=String(u||"");var i=u.indexOf(SB_URL+FOTOPRE);return i===0?decodeURIComponent(u.slice((SB_URL+FOTOPRE).length).split("?")[0]):""}
+function fotoLink(p){if(!SBC)return Promise.reject(new Error("sem conexão"));
+ if(GUEST){if(!FOTOG||Date.now()-FOTOG.t>3000000){FOTOG={t:Date.now(),p:SBC.functions.invoke("fotos-convite",{body:{token:GUEST.tok}}).then(function(r){if(r.error||!r.data||!r.data.urls)throw new Error("fotos");return r.data.urls})};FOTOG.p.catch(function(){FOTOG=null})}return FOTOG.p.then(function(m){if(!m[p]){FOTOG=null;throw new Error("foto")}return m[p]})}
+ return SBC.storage.from("fotos").createSignedUrl(p,3600).then(function(r){if(r.error||!r.data)throw new Error("foto");return r.data.signedUrl})}
+function fotoSrc(u){var p=fotoPath(u);if(!p)return Promise.resolve(u);if(FOTOM[p])return FOTOM[p];
+ var k=location.origin+"/foto-local/"+p,usa=!GUEST&&"caches" in window;
+ var j=(usa?caches.open("hbtech-fotos").then(function(c){return c.match(k)}).catch(function(){return null}):Promise.resolve(null)).then(function(m){if(m)return m.blob();
+  return fotoLink(p).then(function(l){return fetch(l)}).then(function(r){if(!r.ok)throw new Error("foto");return r.blob()}).then(function(b){if(usa)caches.open("hbtech-fotos").then(function(c){return c.put(k,new Response(b,{headers:{"Content-Type":b.type||"image/jpeg"}}))}).catch(function(){});return b})}).then(function(b){return URL.createObjectURL(b)});
+ FOTOM[p]=j;j.catch(function(){delete FOTOM[p]});return j}
+function setFoto(im,u,falha){im._f=u;if(!fotoPath(u)){im.src=u;return}im.removeAttribute("src");fotoSrc(u).then(function(x){if(im._f===u)im.src=x},function(){if(im._f===u&&falha)falha()})}
 /* limpar os dados deste aparelho (troca de usuário) */
 function wipeLocal(keepUid){return bakSave().then(function(){return wipeLocal0(keepUid)})}
-function wipeLocal0(keepUid){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("pc_")===0)ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("pc_apar_seed","1");if(keepUid)localStorage.setItem("pc_uid",keepUid)}catch(e){}
+function wipeLocal0(keepUid){try{if("caches" in window)caches.delete("hbtech-fotos").catch(function(){})}catch(e){}try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("pc_")===0)ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("pc_apar_seed","1");if(keepUid)localStorage.setItem("pc_uid",keepUid)}catch(e){}
  return new Promise(function(ok){try{if(IDB)IDB.close()}catch(e){}try{var r=indexedDB.deleteDatabase("hbtech");r.onsuccess=r.onerror=r.onblocked=function(){ok()}}catch(e){ok()}setTimeout(ok,1500)})}
 
 /* tela de login */
@@ -3161,11 +3176,12 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 var _tab=tab;tab=function(n){if(BV&&BV.edit&&BV.draft&&n!==6){clearTimeout(BV.t);var D=BV.draft;if(D.img||(D.obs||"").trim()||D.pts.some(function(p){return (p.ref||"").trim()||p.x!=null})){var i=-1;BSOL.forEach(function(x,j){if(x.id===D.id)i=j});if(i>-1)BSOL[i]=D;else BSOL.push(D);saveBS()}BV.edit=false;BV.draft=null}CUR=n;_tab(n)};
 /* ===== área secreta (só admin; senha conferida no banco, nunca no código) ===== */
 var SECON=false,SECOPEN=false;
+var SECPROD=/^(iphone|redmi|poco|xiaomi)[0-9]{1,2}(pro|max|plus|mini|air|e)*$/i;
 function secForma(v){return v.length>=8&&v.length<=60&&!/\s/.test(v)&&/[0-9]/.test(v)&&/[^0-9]/.test(v)}
 function secTalvez(v){return !!(ISA&&SBC&&SECON&&!GUEST&&secForma(v))}
 function secView(){var v=document.getElementById("secr");if(!v){v=mk("div");v.id="secr";var f=document.getElementById("ferr");f.parentNode.insertBefore(v,f.nextSibling)}return v}
 function secAbrir(){tab(10);SECOPEN=true;secDraw();var v=secView();v.style.display="block";v.scrollTop=0}
-function secFechar(){SECOPEN=false;var v=document.getElementById("secr");if(v){v.innerHTML="";v.style.display="none"}}
+function secFechar(){if(SECOPEN)rpc("secreta_trancar",{}).catch(function(){});SECOPEN=false;var v=document.getElementById("secr");if(v){v.innerHTML="";v.style.display="none"}}
 /* cada função nova entra aqui: [ícone, título, descrição, ação] */
 var SECF=[];
 function secDraw(){var v=secView();v.innerHTML="";v.appendChild(mk("h2",0,"🔒 Área secreta"));v.appendChild(mk("p","hint","Só você vê esta tela. Ela se fecha sozinha quando você troca de aba ou sai do app."));
@@ -3177,8 +3193,8 @@ function secSenha(troca){var c=modal(troca?"Trocar senha":"Criar área secreta")
  c.appendChild(mk("p","hint","Depois, digite esta senha no campo “Ou escreva o serviço”, na aba Orçar, e envie. Use 8 ou mais caracteres, com letras e números, sem espaço."));
  function f(ph,ac){var x=mk("input","fld");x.type="password";x.placeholder=ph;x.autocomplete=ac;x.style.marginBottom="8px";c.appendChild(x);return x}
  var a=troca?f("Senha atual","off"):null,n=f("Nova senha","new-password"),n2=f("Repita a nova senha","new-password"),er=mk("p","gerr"),ok=mk("button","btn pri","Salvar senha");c.appendChild(er);c.appendChild(ok);
- ok.onclick=function(){er.textContent="";if(!secForma(n.value)){er.textContent="Use 8 ou mais caracteres, com letras e números, sem espaço.";return}if(n.value!==n2.value){er.textContent="As duas senhas não são iguais.";return}ok.disabled=true;
-  rpc("secreta_definir",{p_nova:n.value,p_atual:a?a.value:null}).then(function(r){ok.disabled=false;if(r==="ok"){SECON=true;closeModal();toast(troca?"Senha trocada.":"Área secreta criada. Digite a senha na aba Orçar para abrir.",5000)}else er.textContent=r==="bloqueado"?"Muitas tentativas. Espere 10 minutos.":r==="fraca"?"Senha fraca. Use letras e números.":troca?"Senha atual errada.":"Você já tem uma senha criada."; if(!troca&&r!=="ok"&&r!=="fraca")SECON=true},function(e){ok.disabled=false;er.textContent="Não deu certo: "+e.message})}}
+ ok.onclick=function(){er.textContent="";if(SECPROD.test(n.value)){er.textContent="Não use nome de aparelho como senha.";return}if(!secForma(n.value)){er.textContent="Use 8 ou mais caracteres, com letras e números, sem espaço.";return}if(n.value!==n2.value){er.textContent="As duas senhas não são iguais.";return}ok.disabled=true;
+  rpc("secreta_definir",{p_nova:n.value,p_atual:a?a.value:null}).then(function(r){ok.disabled=false;if(r==="ok"){SECON=true;closeModal();toast(troca?"Senha trocada.":"Área secreta criada. Digite a senha na aba Orçar para abrir.",5000)}else er.textContent=r==="bloqueado"?"Muitas tentativas. Bloqueado por até 1 hora.":r==="fraca"?"Senha fraca. Use letras e números.":troca?"Senha atual errada.":"Você já tem uma senha criada."; if(!troca&&r!=="ok"&&r!=="fraca")SECON=true},function(e){ok.disabled=false;er.textContent="Não deu certo: "+e.message})}}
 var _tabS=tab;tab=function(n){if(n!==10)secFechar();return _tabS.apply(this,arguments)};
 document.addEventListener("visibilitychange",function(){if(document.hidden&&SECOPEN){closeModal();tab(1)}});
 setInterval(function(){if(CROOT&&cready()&&PEND===0)cmark()},30000);
@@ -3186,6 +3202,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221233443 -->
+<!-- versao 20261222002439 -->
 </body>
 </html>

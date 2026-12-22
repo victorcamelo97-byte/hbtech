@@ -1,0 +1,6 @@
+-- Etapa 1 de segurança (aplicada no Supabase em 2026-12-22)
+-- secreta_abrir: 5 erros na conta = 15 min (1 h se repetir em 24 h); 10 erros na mesma rede em 1 h = 1 h
+-- bucket fotos: privado, até 5 MB, só jpeg/png/webp, envio só na própria pasta, leitura só da equipe
+-- função fotos-convite: links de 1 hora das fotos da bancada para convite ativo
+-- Teste de regressão: esta consulta tem que voltar vazia (toda tabela com RLS)
+-- select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity;
