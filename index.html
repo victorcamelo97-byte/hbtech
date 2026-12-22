@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jb+jeLkt5ZGoedlnAbwwN5tOrORH2p6UPTUI23tWSgE=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tObbVk+SlXpT1l9j6KZpGjRJwx0W4TLAh1RyRAutM54=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2490,7 +2490,7 @@ function tabPDF(k){var nm1=(TABS.filter(function(t){return t[0]===k})[0]||[0,k])
   pages.forEach(function(_,i){foot(i,pages.length)});
   return jpegPDF(pages)}).then(function(bl){return new File([bl],"Tabela atacado "+nm1.replace("/"," e ")+" "+new Date().toLocaleDateString("pt-BR").replace(/\//g,"-")+".pdf",{type:"application/pdf"})})}
 function envLog(slot,tabs){var r={id:"en"+Date.now()+"-"+Math.floor(Math.random()*1e4),t:Date.now(),dia:hoje(),slot:slot||"extra",tabs:tabs,por:ME?(ME.nome||ME.email):""};ENV.unshift(r);saveEnv()}
-function envBadge(){var b=document.getElementById("t9");if(!b)return;b.classList.toggle("pend",!!pendSlot())}
+function envBadge(){var b=document.getElementById("t9");if(!b)return;b.classList.toggle("pend",!GUEST&&!!pendSlot())}
 function envCheck(){envBadge();var p=pendSlot();if(!p||!CROOT)return;var k="pc_envalert_"+hoje()+"_"+p.h;try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(e){return}
  var m=document.getElementById("hbmodal");if((m&&m.style.display==="flex")||(document.getElementById("sheet")||{}).style&&document.getElementById("sheet").style.display==="block")return;
  var c=modal("Hora de enviar as tabelas");c.appendChild(mk("p",0,"Envio das "+p.h+": mande as tabelas de atacado nas listas de transmissão."));var b=mk("button","btn pri","Abrir envio");b.onclick=function(){closeModal();FT="envio";tab(9)};c.appendChild(b)}
@@ -3264,6 +3264,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261222154706 -->
+<!-- versao 20261222154929 -->
 </body>
 </html>
