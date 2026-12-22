@@ -1,0 +1,3 @@
+-- Área secreta (aplicado no Supabase em 2026-12-21)
+-- tabela secreta(uid, hash bcrypt, erros, bloqueado_ate): ninguém lê pela API
+-- secreta_existe() / secreta_abrir(p_senha) / secreta_definir(p_nova, p_atual): só admin; 8 erros = 10 min de bloqueio

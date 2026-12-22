@@ -225,33 +225,33 @@ body.isv .priv,body.isv .lucro,body.isv .vcl,body.isv .kpis{display:none!importa
 #hbmodal .back{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;flex:none}
 #caixa .cbox .ln{display:flex;justify-content:space-between;gap:12px}
 
-#ferr{display:none;flex:1;overflow-y:auto;padding:4px 16px 24px;order:1}
-#ferr .fld{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-family:inherit;letter-spacing:.04em}
-#ferr .btn{display:block;width:100%;margin:8px 0;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;font-family:inherit;text-align:center;text-decoration:none}
-#ferr .btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-#ferr .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ferr .two .btn{margin:0}
-#ferr .ist{font-size:14px;margin:8px 2px;min-height:1.2em}
-#ferr .ihist{display:flex;justify-content:space-between;gap:10px;align-items:center}
-#ferr .tag{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
-#ferr .tag.ok{background:rgba(31,138,91,.15);color:var(--ok)}#ferr .tag.imp{background:rgba(229,72,77,.15);color:#e5484d}
-#ferr .qrc{width:min(300px,100%);height:auto;image-rendering:pixelated;border-radius:12px}
-#ferr .cbox p{font-size:14px;margin:6px 0}
+:is(#ferr,#secr){display:none;flex:1;overflow-y:auto;padding:4px 16px 24px;order:1}
+:is(#ferr,#secr) .fld{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-family:inherit;letter-spacing:.04em}
+:is(#ferr,#secr) .btn{display:block;width:100%;margin:8px 0;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;font-family:inherit;text-align:center;text-decoration:none}
+:is(#ferr,#secr) .btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+:is(#ferr,#secr) .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}:is(#ferr,#secr) .two .btn{margin:0}
+:is(#ferr,#secr) .ist{font-size:14px;margin:8px 2px;min-height:1.2em}
+:is(#ferr,#secr) .ihist{display:flex;justify-content:space-between;gap:10px;align-items:center}
+:is(#ferr,#secr) .tag{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
+:is(#ferr,#secr) .tag.ok{background:rgba(31,138,91,.15);color:var(--ok)}:is(#ferr,#secr) .tag.imp{background:rgba(229,72,77,.15);color:#e5484d}
+:is(#ferr,#secr) .qrc{width:min(300px,100%);height:auto;image-rendering:pixelated;border-radius:12px}
+:is(#ferr,#secr) .cbox p{font-size:14px;margin:6px 0}
 nav button.pend{position:relative}nav button.pend::after{content:"";position:absolute;top:4px;right:22%;width:9px;height:9px;border-radius:5px;background:#e5484d}
-#ferr .tag{background:var(--bub);color:var(--mute)}#ferr .tag.ok{background:rgba(31,138,91,.15);color:var(--ok)}#ferr .tag.imp{background:rgba(229,72,77,.15);color:#e5484d}
-#ferr input[type=time]{max-width:60%}
-#ferr .dbig{font-size:34px;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
-#ferr .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}#ferr .dgrid small,#ferr .dol small,#ferr .cbox>small{display:block;color:var(--mute);font-size:12px}#ferr .dgrid b{font-size:15px}
-#ferr .dchart{width:100%;height:auto;display:block;margin:8px 0 4px}
-#ferr .two label{display:block;font-size:12px;color:var(--mute)}
+:is(#ferr,#secr) .tag{background:var(--bub);color:var(--mute)}:is(#ferr,#secr) .tag.ok{background:rgba(31,138,91,.15);color:var(--ok)}:is(#ferr,#secr) .tag.imp{background:rgba(229,72,77,.15);color:#e5484d}
+:is(#ferr,#secr) input[type=time]{max-width:60%}
+:is(#ferr,#secr) .dbig{font-size:34px;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
+:is(#ferr,#secr) .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}:is(#ferr,#secr) .dgrid small,:is(#ferr,#secr) .dol small,:is(#ferr,#secr) .cbox>small{display:block;color:var(--mute);font-size:12px}:is(#ferr,#secr) .dgrid b{font-size:15px}
+:is(#ferr,#secr) .dchart{width:100%;height:auto;display:block;margin:8px 0 4px}
+:is(#ferr,#secr) .two label{display:block;font-size:12px;color:var(--mute)}
 h1.brand{margin:0;line-height:0;flex:none}h1.brand img{height:40px;width:auto;border-radius:10px;display:block}
 #gate .glogo{width:min(280px,80%);height:auto;border-radius:16px;margin:0 auto 14px;display:block}
 header .saved{font-size:11px;text-align:right;line-height:1.2}
-#ferr .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#ferr .sgrid .btn{margin:0;padding:12px 8px;font-size:14px}
-#ferr .chips button{white-space:nowrap}
-#ferr a.offer{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px;color:var(--ink);text-decoration:none}
-#ferr a.offer img,#ferr a.offer .noimg{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none;display:grid;place-items:center;font-size:26px}
-#ferr .otx{flex:1;min-width:0}#ferr .ottl{font-size:14px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#ferr .oprc{display:flex;gap:8px;align-items:baseline;margin-top:4px;flex-wrap:wrap}#ferr .oprc b{font-size:17px;color:var(--acc)}#ferr .oprc s{font-size:12px;color:var(--mute)}
+:is(#ferr,#secr) .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}:is(#ferr,#secr) .sgrid .btn{margin:0;padding:12px 8px;font-size:14px}
+:is(#ferr,#secr) .chips button{white-space:nowrap}
+:is(#ferr,#secr) a.offer{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px;color:var(--ink);text-decoration:none}
+:is(#ferr,#secr) a.offer img,:is(#ferr,#secr) a.offer .noimg{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none;display:grid;place-items:center;font-size:26px}
+:is(#ferr,#secr) .otx{flex:1;min-width:0}:is(#ferr,#secr) .ottl{font-size:14px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:is(#ferr,#secr) .oprc{display:flex;gap:8px;align-items:baseline;margin-top:4px;flex-wrap:wrap}:is(#ferr,#secr) .oprc b{font-size:17px;color:var(--acc)}:is(#ferr,#secr) .oprc s{font-size:12px;color:var(--mute)}
 #tester{position:fixed;inset:0;z-index:170;background:var(--bg);overflow-y:auto;display:none;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 30px)}
 #tester .tbox{max-width:600px;margin:0 auto}#tester .thd{display:flex;gap:12px;align-items:center;margin-bottom:10px}#tester .thd small{display:block;color:var(--mute);font-size:12px}
 #tester .back{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;flex:none}
@@ -409,7 +409,7 @@ function R2(n){n=Math.round(n*100)/100;return n%1===0?R(n):"R$ "+n.toLocaleStrin
 function copy(t,b){var done=function(){var o=b.textContent;b.textContent="Copiado";setTimeout(function(){b.textContent=o},1500)};
 try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
 function fb(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(x)}}
-function send(){var v=inp.value.trim();if(!v)return;bub(v,"me");inp.value="";build(v)}
+function send(){var v=inp.value.trim();if(!v)return;if(secTalvez(v)){inp.value="";inp.blur();var volta=function(){bub(v,"me");build(v)};rpc("secreta_abrir",{p_senha:v}).then(function(r){if(r==="ok")secAbrir();else if(r==="bloqueado")toast("Muitas tentativas. Espere 10 minutos.",5000);else volta()},function(){if(navigator.onLine===false)toast("Sem internet agora.");volta()});return}bub(v,"me");inp.value="";build(v)}
 document.getElementById("go").onclick=send;
 inp.addEventListener("keydown",function(e){if(e.key==="Enter")send()});
 var ch=document.createElement("div");
@@ -3031,7 +3031,7 @@ function startSession(s){var uid=s.user.id;
    if(ISA&&!has&&!prev){try{localStorage.setItem("pc_uid",uid)}catch(e){}return go()}
    return wipeLocal(uid).then(function(){location.reload()})})})
  .catch(function(e){CWAIT=false;CERR="⚠ Sem conexão: salvo neste aparelho";cmark()});
- function go(){ungate();CDB=SBC;CROOT=sbShim();CASSETS=SBASSETS;CWAIT=false;cmark();watchMe(uid);acctBtn();
+ function go(){ungate();CDB=SBC;CROOT=sbShim();CASSETS=SBASSETS;CWAIT=false;cmark();watchMe(uid);acctBtn();if(ISA)rpc("secreta_existe",{}).then(function(r){SECON=!!r},function(){});
   var to=setTimeout(function(){CTIMEOUT=true;cmark()},12000);
   CROOT.onSnapshot(function(snap){var b=snap.exists?snap.data():null;
    if(CFG.last===null){if(b&&!CFG.touched&&!dget("cfg")){if(b.w!==undefined)WARR=b.w;if(b.on!==undefined)WON=b.on;if(b.a!==undefined)ADJ=b.a;if(b.d)WD=b.d}CFG.last=b?cj({w:b.w,on:b.on,a:b.a,d:b.d}):"";try{localStorage.setItem("pc_cfg",JSON.stringify({w:WARR,on:WON,d:WD}))}catch(e){}dbSet("cfg",{w:WARR,on:WON,d:WD});if(ISA)ccfg();if(cready())clearTimeout(to);redraw();cmark();return}
@@ -3050,7 +3050,7 @@ function closeModal(){var m=document.getElementById("hbmodal");if(m)m.style.disp
 var ROLEN={admin:"Admin",vendedor:"Vendedor",pendente:"Aguardando liberação",bloqueado:"Bloqueado"};
 function acctSheet(){var c=modal("Conta");c.appendChild(mk("p",0,(ME.nome||ME.email)+" · "+ROLEN[ME.role]));c.appendChild(mk("p","hint",ME.email));
  if(ISA){var pn=PEDS.filter(function(p){return p.status==="pendente"}).length,b1=mk("button","btn pri","Pedidos de autorização"+(pn?" ("+pn+")":""));b1.onclick=function(){pedList()};c.appendChild(b1);
-  var tn=TEAM.filter(function(t){return t.role==="pendente"}).length,b2=mk("button","btn","Equipe e acessos"+(tn?" ("+tn+" novo"+(tn>1?"s":"")+")":""));b2.onclick=teamSheet;c.appendChild(b2);var b4=mk("button","btn","🔗 Convites de convidado");b4.onclick=convSheet;c.appendChild(b4)}
+  var tn=TEAM.filter(function(t){return t.role==="pendente"}).length,b2=mk("button","btn","Equipe e acessos"+(tn?" ("+tn+" novo"+(tn>1?"s":"")+")":""));b2.onclick=teamSheet;c.appendChild(b2);var b4=mk("button","btn","🔗 Convites de convidado");b4.onclick=convSheet;c.appendChild(b4);if(!SECON){var b5=mk("button","btn","🔒 Criar área secreta");b5.style.display="none";c.appendChild(b5);b5.onclick=function(){secSenha(false)};rpc("secreta_existe",{}).then(function(r){SECON=!!r;if(!r)b5.style.display=""},function(){})}}
  else{var b3=mk("button","btn","Meus pedidos ao admin");b3.onclick=function(){pedList()};c.appendChild(b3)}
  var so=mk("button","btn","Sair desta conta");so.style.color="#e5484d";so.onclick=sair;c.appendChild(so)}
 
@@ -3159,11 +3159,33 @@ var _dO=drawOS;drawOS=function(){_dO();if(ISV)[].forEach.call(ov.querySelectorAl
 function cflushAll(){if(!CROOT)return;Object.keys(LISTS).forEach(function(k){var L=LISTS[k];if(L.timer&&L.last!==null){clearTimeout(L.timer);L.timer=0;cflush(k)}});if(CFG.timer){clearTimeout(CFG.timer);CFG.timer=0;var b={w:WARR,on:WON,a:ADJ,d:WD},j=cj(b);if(j!==CFG.last){CFG.last=j;PEND++;CROOT.set(b).then(cok,function(e){CFG.last="";cfail(e)})}}}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")cflushAll()});window.addEventListener("pagehide",cflushAll);
 var _tab=tab;tab=function(n){if(BV&&BV.edit&&BV.draft&&n!==6){clearTimeout(BV.t);var D=BV.draft;if(D.img||(D.obs||"").trim()||D.pts.some(function(p){return (p.ref||"").trim()||p.x!=null})){var i=-1;BSOL.forEach(function(x,j){if(x.id===D.id)i=j});if(i>-1)BSOL[i]=D;else BSOL.push(D);saveBS()}BV.edit=false;BV.draft=null}CUR=n;_tab(n)};
+/* ===== área secreta (só admin; senha conferida no banco, nunca no código) ===== */
+var SECON=false,SECOPEN=false;
+function secForma(v){return v.length>=8&&v.length<=60&&!/\s/.test(v)&&/[0-9]/.test(v)&&/[^0-9]/.test(v)}
+function secTalvez(v){return !!(ISA&&SBC&&SECON&&!GUEST&&secForma(v))}
+function secView(){var v=document.getElementById("secr");if(!v){v=mk("div");v.id="secr";var f=document.getElementById("ferr");f.parentNode.insertBefore(v,f.nextSibling)}return v}
+function secAbrir(){tab(10);SECOPEN=true;secDraw();var v=secView();v.style.display="block";v.scrollTop=0}
+function secFechar(){SECOPEN=false;var v=document.getElementById("secr");if(v){v.innerHTML="";v.style.display="none"}}
+/* cada função nova entra aqui: [ícone, título, descrição, ação] */
+var SECF=[];
+function secDraw(){var v=secView();v.innerHTML="";v.appendChild(mk("h2",0,"🔒 Área secreta"));v.appendChild(mk("p","hint","Só você vê esta tela. Ela se fecha sozinha quando você troca de aba ou sai do app."));
+ if(!SECF.length)v.appendChild(mk("p","hint","Ainda não há funções aqui."));
+ SECF.forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
+ var t=mk("button","btn pri","Trancar e sair");t.onclick=function(){tab(1)};v.appendChild(t);
+ var c=mk("button","btn","Trocar senha");c.onclick=function(){secSenha(true)};v.appendChild(c)}
+function secSenha(troca){var c=modal(troca?"Trocar senha":"Criar área secreta");
+ c.appendChild(mk("p","hint","Depois, digite esta senha no campo “Ou escreva o serviço”, na aba Orçar, e envie. Use 8 ou mais caracteres, com letras e números, sem espaço."));
+ function f(ph,ac){var x=mk("input","fld");x.type="password";x.placeholder=ph;x.autocomplete=ac;x.style.marginBottom="8px";c.appendChild(x);return x}
+ var a=troca?f("Senha atual","off"):null,n=f("Nova senha","new-password"),n2=f("Repita a nova senha","new-password"),er=mk("p","gerr"),ok=mk("button","btn pri","Salvar senha");c.appendChild(er);c.appendChild(ok);
+ ok.onclick=function(){er.textContent="";if(!secForma(n.value)){er.textContent="Use 8 ou mais caracteres, com letras e números, sem espaço.";return}if(n.value!==n2.value){er.textContent="As duas senhas não são iguais.";return}ok.disabled=true;
+  rpc("secreta_definir",{p_nova:n.value,p_atual:a?a.value:null}).then(function(r){ok.disabled=false;if(r==="ok"){SECON=true;closeModal();toast(troca?"Senha trocada.":"Área secreta criada. Digite a senha na aba Orçar para abrir.",5000)}else er.textContent=r==="bloqueado"?"Muitas tentativas. Espere 10 minutos.":r==="fraca"?"Senha fraca. Use letras e números.":troca?"Senha atual errada.":"Você já tem uma senha criada."; if(!troca&&r!=="ok"&&r!=="fraca")SECON=true},function(e){ok.disabled=false;er.textContent="Não deu certo: "+e.message})}}
+var _tabS=tab;tab=function(n){if(n!==10)secFechar();return _tabS.apply(this,arguments)};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&SECOPEN){closeModal();tab(1)}});
 setInterval(function(){if(CROOT&&cready()&&PEND===0)cmark()},30000);
 load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261221094923 -->
+<!-- versao 20261221233443 -->
 </body>
 </html>
