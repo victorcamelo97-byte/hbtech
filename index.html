@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tObbVk+SlXpT1l9j6KZpGjRJwx0W4TLAh1RyRAutM54=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r/+58UW0b4S7KjdzNvtspUuNuUmbbqUSF0VCpExXQC4=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2407,13 +2407,27 @@ function drawFerr(){var v=document.getElementById("ferr");v.innerHTML="";
  if(FT==="envio"&&GUEST)FT=null;
  if(FT==="gtab"&&GUEST)return drawGTab(v);
  if(FT==="esim")return drawEsim(v);
+ if(FT==="rot"&&(GUEST||!ISA))FT=null;
+ if(FT==="rot")return drawRot(v);
  if(FT==="envio")return drawEnvio(v);
  if(FT==="dolar")return drawDolar(v);
  if(FT==="busca")return drawBusca(v);
  if(FT==="testador")return drawTestador(v);
  v.appendChild(mk("h2",0,"Ferramentas"));
- [["📱","Testador de iPhone","Tela, som, câmeras, sensores, conexões, botões e bateria, com laudo",function(){FT="testador";drawFerr();v.scrollTop=0}],["🛒","Buscador de preços","Procura o produto nos principais sites, do menor preço",function(){FT="busca";drawFerr();v.scrollTop=0}],["💵","Cotação do dólar","Dólar da Binance (USDT) em tempo real",function(){FT="dolar";drawFerr();v.scrollTop=0}],["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],].concat(GUEST?[["📄","Tabelas de atacado","Peças, iPhones e Xiaomi em PDF, sempre atualizadas",function(){FT="gtab";drawFerr();v.scrollTop=0}]]:[["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}]]).concat([["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]]).forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
+ [["📱","Testador de iPhone","Tela, som, câmeras, sensores, conexões, botões e bateria, com laudo",function(){FT="testador";drawFerr();v.scrollTop=0}],["🛒","Buscador de preços","Procura o produto nos principais sites, do menor preço",function(){FT="busca";drawFerr();v.scrollTop=0}],["💵","Cotação do dólar","Dólar da Binance (USDT) em tempo real",function(){FT="dolar";drawFerr();v.scrollTop=0}],["🔎","Consulta de IMEI","Ver se o aparelho tem restrição na Anatel",function(){FT="imei";drawFerr();v.scrollTop=0}],].concat(GUEST?[["📄","Tabelas de atacado","Peças, iPhones e Xiaomi em PDF, sempre atualizadas",function(){FT="gtab";drawFerr();v.scrollTop=0}]]:[["📤","Tabelas de atacado","PDFs de Peças, iPhones e Xiaomi nos horários marcados",function(){FT="envio";drawFerr();v.scrollTop=0}]]).concat([["📶","Teste de eSIM","QR Code para testar o eSIM depois do reparo",function(){FT="esim";drawFerr();v.scrollTop=0}]]).concat(ISA&&!GUEST?[["📡","Roteador da loja","Abrir o painel para reiniciar o Wi-Fi",function(){FT="rot";drawFerr();v.scrollTop=0}]]:[]).forEach(function(x){var b=mk("button","bk"),d=mk("div");b.appendChild(mk("i",0,x[0]));d.appendChild(mk("b",0,x[1]));d.appendChild(mk("small",0,x[2]));b.appendChild(d);b.appendChild(mk("span","chev","›"));b.onclick=x[3];v.appendChild(b)});
  v.appendChild(mk("p","hint","Novas ferramentas vão aparecer aqui."))}
+/* roteador: só abre o painel dele na rede local; a senha nunca passa pelo app */
+var ROT_PAD="192.168.0.1";function rotIP(){try{var x=localStorage.getItem("pc_rot");if(x&&rotOk(x))return x}catch(e){}return ROT_PAD}
+function rotOk(t){var m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(t);if(!m)return false;for(var i=1;i<5;i++)if(+m[i]>255)return false;var a=+m[1],b=+m[2];return a===10||(a===192&&b===168)||(a===172&&b>15&&b<32)}
+function drawRot(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Roteador da loja");h.appendChild(mk("small",0,"Reiniciar o Wi-Fi pelo painel do roteador"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
+ var c=mk("div","cbox");c.appendChild(mk("h3",0,"Reiniciar o roteador"));
+ c.appendChild(mk("p",0,"1. Conecte este celular no Wi-Fi da loja."));c.appendChild(mk("p",0,"2. Toque no botão abaixo e entre com a senha do roteador."));c.appendChild(mk("p",0,"3. No painel, procure Reiniciar (costuma ficar em Sistema ou Gerenciamento)."));
+ var a=mk("a","btn pri","📡 Abrir roteador");a.href="http://"+rotIP()+"/";a.target="_blank";a.rel="noopener noreferrer";c.appendChild(a);
+ c.appendChild(mk("p","hint","⚠ A loja toda fica sem internet por alguns minutos enquanto ele reinicia. Não use “Restaurar padrão de fábrica”: isso apaga a configuração do Wi-Fi."));v.appendChild(c);
+ var c2=mk("div","cbox");c2.appendChild(mk("h3",0,"Não abriu?"));c2.appendChild(mk("p",0,"Confira se está no Wi-Fi da loja, e não no 4G/5G. Se trocou de roteador, veja o número em Ajustes › Wi-Fi › (i) › Roteador e mude aqui:"));
+ var x=mk("input","fld"),er=mk("p","gerr"),sv=mk("button","btn","Salvar endereço");x.value=rotIP();x.inputMode="decimal";x.autocomplete="off";x.setAttribute("aria-label","Endereço do roteador");
+ sv.onclick=function(){var t=x.value.trim().replace(/,/g,".");if(!rotOk(t)){er.textContent="Endereço inválido. Exemplo: 192.168.0.1";return}er.textContent="";try{localStorage.setItem("pc_rot",t)}catch(e){}a.href="http://"+t+"/";x.value=t;toast("Endereço salvo neste aparelho.",3000)};
+ c2.appendChild(x);c2.appendChild(sv);c2.appendChild(er);v.appendChild(c2)}
 function drawImei(v){var hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Consulta de IMEI");h.appendChild(mk("small",0,"Restrição por roubo, furto ou extravio (Anatel)"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var x=mk("input","fld");x.inputMode="numeric";x.autocomplete="off";x.placeholder="Digite os 15 números do IMEI";x.value=IMV;v.appendChild(x);
  var st=mk("div","ist");v.appendChild(st);
@@ -3264,6 +3278,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261222154929 -->
+<!-- versao 20261222164344 -->
 </body>
 </html>
