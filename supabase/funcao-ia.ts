@@ -44,7 +44,7 @@ function addFonte(L: Fonte[], u: unknown, t: unknown) {
   try { const x = new URL(String(u || "")); if (x.protocol !== "https:" || L.length >= 12 || L.some((f) => f.u === x.href)) return; L.push({ u: x.href, t: String(t || x.hostname).slice(0, 140) }); } catch { /* link invalido */ }
 }
 
-class ErroIA extends Error {}
+class ErroIA extends Error { tipo: string; constructor(m: string, tipo = "") { super(m); this.tipo = tipo; } }
 async function chamar(url: string, headers: Record<string, string>, corpo: any, simples: any, ms: number) {
   const fim = Date.now() + ms;
   const vai = async (b: any) => {
@@ -55,14 +55,20 @@ async function chamar(url: string, headers: Record<string, string>, corpo: any, 
     return { r, j };
   };
   let { r, j } = await vai(corpo);
-  if (r.status === 400 && simples) ({ r, j } = await vai(simples));
+  if (r.status === 400 && simples) { corpo = simples; ({ r, j } = await vai(corpo)); }
+  // servico cheio costuma passar em segundos: insiste antes de desistir
+  for (const espera of [1200, 3000]) {
+    if (r.status < 500 || Date.now() + espera + 5000 > fim) break;
+    await new Promise((ok) => setTimeout(ok, espera));
+    ({ r, j } = await vai(corpo));
+  }
   if (r.ok) return j;
   const m = String(j?.error?.message || j?.error || (Array.isArray(j) && j[0]?.error?.message) || "").slice(0, 300);
   console.error(url.split("/")[2], r.status, m);
-  if (/credit|balance|quota|billing/i.test(m)) throw new ErroIA("Sem crédito ou cota nessa conta. Confira o saldo no site do serviço.");
+  if (/credit|balance|quota|billing/i.test(m)) throw new ErroIA("Sem crédito ou cota nessa conta. Confira o saldo no site do serviço.", "cota");
   if (r.status === 401 || r.status === 403 || /api key/i.test(m)) throw new ErroIA("A chave não foi aceita. Confira em ⚙️.");
-  if (r.status === 429) throw new ErroIA("Muitas perguntas seguidas para esse serviço. Espere um pouco.");
-  if (r.status >= 500) throw new ErroIA("O serviço está sobrecarregado agora. Tente de novo.");
+  if (r.status === 429) throw new ErroIA("Muitas perguntas seguidas para esse serviço. Espere um pouco.", "cota");
+  if (r.status >= 500) throw new ErroIA("O serviço está cheio agora. Sua chave está guardada; tente de novo em alguns minutos.", "cheio");
   throw new ErroIA("O serviço recusou o pedido (" + r.status + "). " + m);
 }
 
@@ -98,11 +104,29 @@ async function estiloOpenAI(id: "gpt" | "grok", url: string, k: string, sys: str
   const u = j.usage || {};
   return { texto: texto.trim(), fontes, usd: (u.input_tokens || 0) * c.ent / 1e6 + (u.output_tokens || 0) * c.sai / 1e6 + buscas * c.busca };
 }
+// reserva: se o modelo principal estiver cheio, tenta os outros; se o plano nao inclui pesquisa, responde sem ela
+const GEMINIS = [IAS.gemini.modelo, "gemini-3.6-flash", "gemini-3.5-flash-lite"];
 async function gemini(k: string, sys: string, q: string, web: boolean, ms: number): Promise<Resp> {
+  const fim = Date.now() + ms; let erro: unknown, comWeb = web;
+  for (let i = 0; i < GEMINIS.length; i++) {
+    if (Date.now() + 5000 > fim) break;
+    try {
+      const r = await geminiUm(GEMINIS[i], k, sys, q, comWeb, fim - Date.now());
+      if (web && !comWeb && r.texto) r.texto += "\n\n(Respondi sem pesquisar na internet: o plano desta chave não incluiu a pesquisa.)";
+      return r;
+    } catch (e) {
+      erro = e; const t = e instanceof ErroIA ? e.tipo : "";
+      if (t === "cota" && comWeb) { comWeb = false; i--; continue; }
+      if (t !== "cheio" && t !== "cota") throw e;
+    }
+  }
+  throw erro;
+}
+async function geminiUm(modelo: string, k: string, sys: string, q: string, web: boolean, ms: number): Promise<Resp> {
   const c = IAS.gemini;
   const base: any = { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: q }] }] };
   if (web) base.tools = [{ google_search: {} }];
-  const j = await chamar("https://generativelanguage.googleapis.com/v1beta/models/" + c.modelo + ":generateContent", { "x-goog-api-key": k }, { ...base, generationConfig: { maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: "low" } } }, base, ms);
+  const j = await chamar("https://generativelanguage.googleapis.com/v1beta/models/" + modelo + ":generateContent", { "x-goog-api-key": k }, { ...base, generationConfig: { maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: "low" } } }, base, ms);
   const cd = j.candidates?.[0] || {}, g = cd.groundingMetadata || {}, u = j.usageMetadata || {}; const fontes: Fonte[] = [];
   for (const x of g.groundingChunks || []) addFonte(fontes, x.web?.uri, x.web?.title);
   const texto = (cd.content?.parts || []).filter((p: any) => !p.thought).map((p: any) => p.text || "").join("").trim();
