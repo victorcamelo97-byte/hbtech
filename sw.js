@@ -1,5 +1,5 @@
-const V="hbtech-20261223020225";
-const FILES=["./","index.html","manifest.json","icon-180.png","icon-192.png","icon-512.png","logo-hbtech.png","estudo.js"];
+const V="hbtech-20261223022854";
+const FILES=["./","index.html","manifest.json","icon-180.png","icon-192.png","icon-512.png","logo-hbtech.png","estudo.js","panic.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=="hbtech-lib"&&k!=="hbtech-fotos").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
