@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zmv/mju3qDb/hI9E46MwK6/mKlJTVTXk0jd7QO8UnFw=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zPUa8hxvI5y9P6EplAYcEBFrL/E/bPFLdPeS1bxMlO0=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2450,7 +2450,7 @@ function drawEstudo(v){if(!window.ESTUDO){esCab(v,"Estudo técnico","Abrindo…"
  if(EST.id==="sim")return esSim(v);var T=esTudo(),a=T.filter(function(x){return x.id===EST.id})[0];if(a)return esAula(v,a,T);
  esCab(v,"Estudo técnico","Eletrônica de iPhone, do básico ao reparo de placa",function(){FT=null;drawFerr()});
  var n=T.filter(function(x){return EST.lidas.indexOf(x.id)>=0}).length;v.appendChild(mk("div","hint","Você estudou "+n+" de "+T.length));var br=mk("div","esbar"),bi=mk("i");bi.style.width=(n/T.length*100)+"%";br.appendChild(bi);v.appendChild(br);
- var s=mk("input","fld");s.type="search";s.placeholder="Buscar: curto, câmera, 4013…";s.setAttribute("aria-label","Buscar no estudo");s.value=EST.q;s.style.fontSize="16px";s.style.marginBottom="10px";v.appendChild(s);var box=mk("div");v.appendChild(box);
+ var s=mk("input","fld");s.type="search";s.placeholder="Buscar: 13 Pro, i2c, 4013…";s.setAttribute("aria-label","Buscar no estudo");s.value=EST.q;s.style.fontSize="16px";s.style.marginBottom="10px";v.appendChild(s);var box=mk("div");v.appendChild(box);
  function card(e,t,r,ok,f){var b=mk("button","bk esk"),d=mk("div");b.appendChild(mk("i",0,e));d.appendChild(mk("b",0,t));d.appendChild(mk("small",0,r));b.appendChild(d);if(ok)b.appendChild(mk("span","ok","✓"));b.appendChild(mk("span","chev","›"));b.onclick=f;return b}
  function pinta(){box.innerHTML="";var q=esNorm(EST.q).trim().split(/\s+/).filter(Boolean),tem=0;if(!q.length)box.appendChild(card("🧪","Simulador da fonte","Diga o que a fonte mostrou e veja por onde começar",0,function(){esIr("sim")}));
   ESTUDO.sec.forEach(function(z){var L=z[1].filter(function(x){if(!q.length)return true;if(!x._b)x._b=esNorm(x.t+" "+x.r+" "+JSON.stringify(x.c));return q.every(function(w){return x._b.indexOf(w)>=0})});if(!L.length)return;tem=1;box.appendChild(mk("div","secl",z[0].toUpperCase()));L.forEach(function(x){box.appendChild(card(x.e,x.t,x.r,EST.lidas.indexOf(x.id)>=0,function(){esIr(x.id)}))})});
@@ -2462,6 +2462,7 @@ function esAula(v,a,T){esCab(v,a.t,a.r,function(){esIr(null)});var c=mk("div","e
   if(b.n)b.n.forEach(function(x,i){var k=a.id+"-"+(ip++),e=mk("button","esps"),n=mk("i"),s=esLin(mk("span"),x);function up(){var on=!!EST.pas[k];e.className="esps"+(on?" on":"");n.textContent=on?"✓":String(i+1);e.setAttribute("aria-pressed",String(on))}e.onclick=function(){EST.pas[k]=!EST.pas[k];up()};up();e.appendChild(n);e.appendChild(s);c.appendChild(e)});
   if(b.t){var w=mk("div","estb"),tb=mk("table");b.t.forEach(function(r,i){var tr=mk("tr");r.forEach(function(x){tr.appendChild(esLin(mk(i?"td":"th"),x))});tb.appendChild(tr)});w.appendChild(tb);c.appendChild(w)}
   if(b.a)c.appendChild(esLin(mk("div","esav al"),"⚠️ "+b.a));if(b.d)c.appendChild(esLin(mk("div","esav"),"💡 "+b.d));
+  if(b.s)c.appendChild(mk("p","hint","📎 Consultado em: "+b.s+". Texto e desenhos da HBTECH."));
   if(b.q){var q=mk("div","cbox esq"),ex=mk("p");q.appendChild(mk("b",0,"Teste rápido"));q.appendChild(mk("p",0,b.q.p));b.q.o.forEach(function(o,i){var k=mk("button",0,o);k.onclick=function(){[].forEach.call(q.querySelectorAll("button"),function(z,j){z.className=j===b.q.c?"c":j===i?"x":"";z.disabled=true});ex.textContent=(i===b.q.c?"✅ Certo! ":"❌ Não é essa. ")+b.q.e};q.appendChild(k)});q.appendChild(ex);c.appendChild(q)}});
  var on=EST.lidas.indexOf(a.id)>=0,m=mk("button","btn"+(on?"":" pri"),on?"✓ Estudado (toque para desmarcar)":"Marcar como estudado");m.onclick=function(){esMarca(a.id,!on);if(on)drawFerr();else{var i=T.indexOf(a),nx=T[i+1];esIr(nx?nx.id:null);toast(nx?"Marcado. Próxima: "+nx.t:"Marcado. Você chegou ao fim!",2500)}};v.appendChild(m);
  if(a.c.some(function(b){return b.n})){var z=mk("button","btn","Limpar passos marcados");z.onclick=function(){Object.keys(EST.pas).forEach(function(k){if(k.indexOf(a.id+"-")===0)delete EST.pas[k]});drawFerr()};v.appendChild(z)}}
@@ -3322,6 +3323,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261223012934 -->
+<!-- versao 20261223013615 -->
 </body>
 </html>
