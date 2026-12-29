@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-etrI84KZwMKC7jmsVPCQ3CR932yifLRrVcCEd18SZhE=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AYoNaOF+NuYTwUWHoaXKCPDd6v/wPlnzzmiDeJHEiK4=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3145,7 +3145,7 @@ function teamSheet(){var c=modal("Equipe e acessos");document.getElementById("hb
  c.appendChild(mk("p","hint","Para incluir alguém: mande o link do app. A pessoa toca em “Sou novo: criar conta”, confirma o e-mail e aparece aqui. Escolha o perfil dela."));
  TEAM.forEach(function(t){var r=mk("div","cbox");r.appendChild(mk("b",0,t.nome||t.email));r.appendChild(mk("div","hint",t.email));var sl=mk("select","fld");["vendedor","admin","pendente","bloqueado"].forEach(function(k){var o=mk("option",0,ROLEN[k]);o.value=k;if(t.role===k)o.selected=true;sl.appendChild(o)});
   if(t.id===ME.id){sl.disabled=true;r.appendChild(mk("div","hint","Você"))}
-  sl.onchange=function(){var v=sl.value;sl.disabled=true;rpc("set_role",{p_id:t.id,p_role:v,p_nome:null}).then(function(){t.role=v;sl.disabled=false;toast((t.nome||t.email)+": "+ROLEN[v]);badge()},function(e){sl.disabled=false;sl.value=t.role;toast("Não deu certo: "+e.message)})};r.appendChild(sl);c.appendChild(r)})}
+  sl.onchange=function(){var v=sl.value;sl.disabled=true;rpc("set_role",{p_id:t.id,p_role:v,p_nome:null}).then(function(){t.role=v;sl.disabled=false;toast((t.nome||t.email)+": "+ROLEN[v]);badge()},function(e){sl.disabled=false;sl.value=t.role;toast(/limite_admins/.test(e.message)?"A equipe já tem 2 admins. Mude um deles antes.":/limite_vendedores/.test(e.message)?"A equipe já tem 3 vendedores. Mude um deles antes.":"Não deu certo: "+e.message,6000)})};r.appendChild(sl);c.appendChild(r)})}
 
 function convLink(t){return location.origin+location.pathname+"#convite="+t}
 function convSheet(){var c=modal("Convites de convidado");document.getElementById("hbmodal").dataset.v="conv";
@@ -3182,10 +3182,25 @@ function pedPopup(p){PEDSHOW=true;var c=modal("Pedido de autorização");documen
 function findDoc(col,id){var L=LISTS[col];if(!L)return null;return L.get().filter(function(e){return iid(e)===String(id)})[0]||null}
 function aprovar(p){return new Promise(function(ok,no){var it=findDoc(p.col,p.doc_id);
   if(!it&&p.tipo!=="excluir"){no(new Error("o item não existe mais"));return}
+  if(!CROOT){no(new Error("sem conexão com a nuvem"));return}
+  var cols=["vend","stock","apar","os",p.col].filter(function(k,i,a){return LISTS[k]&&a.indexOf(k)===i}),bak={};
+  if(cols.some(function(k){return LISTS[k].last===null})){no(new Error("o app ainda está carregando, tente de novo"));return}
+  cols.forEach(function(k){var L=LISTS[k];clearTimeout(L.timer);L.timer=0;bak[k]=JSON.parse(JSON.stringify(L.get()))});
   if(p.tipo==="cancelar_venda"){cancelVenda(it)}
-  else if(p.tipo==="editar"){var d=p.dados||{};Object.keys(d).forEach(function(k){it[k]=d[k]});if(p.col==="vend"&&d.forma!==undefined){delete it.forma;var pg=it.pag||[],tt=pg.reduce(function(s,q){return s+(+q.v||0)},0)||calc(it).total;it.pag=[{f:d.forma,v:tt}]}LISTS[p.col].save()}
-  else if(p.tipo==="excluir"&&it){var L=LISTS[p.col];L.put(L.get().filter(function(e){return e!==it}));L.save()}
-  redraw();rpc("decidir_pedido",{p_id:p.id,p_aprovar:true}).then(ok,no)})}
+  else if(p.tipo==="editar"){var d=p.dados||{};Object.keys(d).forEach(function(k){it[k]=d[k]});if(p.col==="vend"&&d.forma!==undefined){delete it.forma;var pg=it.pag||[],tt=pg.reduce(function(s,q){return s+(+q.v||0)},0)||calc(it).total;it.pag=[{f:d.forma,v:tt}]}}
+  else if(p.tipo==="excluir"&&it){var L0=LISTS[p.col];L0.put(L0.get().filter(function(e){return e!==it}))}
+  cols.forEach(function(k){var L=LISTS[k];clearTimeout(L.timer);L.timer=0});
+  var puts=[],dels=[],nl={};
+  cols.forEach(function(k){var L=LISTS[k],seen={};nl[k]={};
+   L.get().forEach(function(e){var id=iid(e),b=cbody(k,e),j=cj(b);seen[id]=1;if(j!==L.last[id]&&!L.pend[id]){puts.push({col:k,id:id,body:b});nl[k][id]=j}});
+   Object.keys(L.last).forEach(function(id){if(!seen[id]&&!L.pend[id])dels.push({col:k,id:id})})});
+  rpc("aplicar_pedido",{p_id:p.id,p_puts:puts,p_dels:dels}).then(function(){
+   cols.forEach(function(k){var L=LISTS[k];Object.keys(nl[k]).forEach(function(id){L.last[id]=nl[k][id]})});
+   dels.forEach(function(x){delete LISTS[x.col].last[x.id]});
+   cols.forEach(function(k){LISTS[k].save()});redraw();ok()},
+  function(e){cols.forEach(function(k){LISTS[k].put(bak[k])});
+   cols.forEach(function(k){LISTS[k].save()});redraw();
+   no(/pedido_ja_decidido/.test(e.message)?new Error("outro admin já decidiu este pedido"):e)})})}
 function pedList(){var c=modal(ISA?"Pedidos de autorização":"Meus pedidos");document.getElementById("hbmodal").dataset.v="peds";
  if(!PEDS.length){c.appendChild(mk("p","hint","Nenhum pedido ainda."));return}
  PEDS.forEach(function(p){var r=mk("div","cbox"),st=p.status==="pendente"?"⏳ Aguardando":p.status==="aprovado"?"✅ Aprovado":"❌ Recusado";r.appendChild(mk("b",0,TIPON[p.tipo]+" · "+(COLN[p.col]||p.col)));r.appendChild(mk("div",0,p.resumo));r.appendChild(mk("div","hint",st+(p.decided_nome?" por "+p.decided_nome:"")+" · "+(ISA?(p.autor||"")+" · ":"")+new Date(p.created_at).toLocaleString("pt-BR")));
@@ -3228,6 +3243,8 @@ function scrub(root){if(!ISV||!root||!root.querySelectorAll)return;
 function scrubInit(){var t=0,mo=new MutationObserver(function(){if(t)return;t=requestAnimationFrame(function(){t=0;scrub(document.body)})});mo.observe(document.body,{childList:true,subtree:true});scrub(document.body)}
 function drawCaixaV(){var v=document.getElementById("caixa");v.innerHTML="";v.className="cx";v.appendChild(mk("h2",0,"Caixa · hoje"));
  var nb=mk("button","btn pri","+ Lançar venda");nb.onclick=function(){openSale({})};v.appendChild(nb);
+ var lj=mk("div","cbox");lj.appendChild(mk("small",0,"Caixa da loja hoje"));var ljt=mk("h3",0,"…");lj.appendChild(ljt);v.appendChild(lj);
+ if(SBC)rpc("caixa_hoje",{}).then(function(r){r=r||{};ljt.textContent=R2(+r.total||0)+" · "+(+r.n||0)+" venda"+((+r.n||0)===1?"":"s");var fm=r.formas||{};Object.keys(fm).forEach(function(f){var ln=mk("div","ln");ln.appendChild(mk("span",0,f));ln.appendChild(mk("b",0,R2(+fm[f]||0)));lj.appendChild(ln)})},function(){ljt.textContent="Não consegui carregar agora."});else ljt.textContent="Sem conexão.";
  var hoje=new Date().toDateString(),L=VEND.filter(function(x){return new Date(x.t).toDateString()===hoje&&(!x.porId||x.porId===ME.id)}),tot=0,fp={};
  L.forEach(function(x){var c=calc(x);tot+=c.total;(x.pag||[]).forEach(function(p){fp[p.f]=(fp[p.f]||0)+(+p.v||0)})});
  var kp=mk("div","cbox");kp.appendChild(mk("small",0,"Minhas vendas de hoje"));kp.appendChild(mk("h3",0,R2(tot)+" · "+L.length+" venda"+(L.length===1?"":"s")));Object.keys(fp).forEach(function(f){var ln=mk("div","ln");ln.appendChild(mk("span",0,f));ln.appendChild(mk("b",0,R2(fp[f])));kp.appendChild(ln)});v.appendChild(kp);
@@ -3328,6 +3345,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261223023049 -->
+<!-- versao 20261229180746 -->
 </body>
 </html>
