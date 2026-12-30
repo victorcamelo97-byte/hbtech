@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E0YuF/tp6PlsFwxrtsCMOWMMKu7HW9rLUp+VBPk2GCQ=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZhKwzbLcT6xsJoC08CkdEuvxfzlQH15OM8f+3k795Es=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2319,7 +2319,11 @@ function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new I
 function u2f(u,i){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new File([a],"foto"+(i+1)+".jpg",{type:"image/jpeg"})}
 function wlink(o,txt){var d=(o.tel||"").replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;return "https://wa.me/"+d+"?text="+encodeURIComponent(txt)}
 function recibo(o){var m="*Ordem de Serviço nº "+o.num+"*\n"+(osDev(o)?"Aparelho: "+osDev(o)+"\n":"")+(o.imei?"IMEI: "+o.imei+"\n":"")+(o.servico?"Serviço: "+o.servico+"\n":"")+"Valor total: *"+R(o.valor)+"*\n";if(o.sinal)m+="Sinal recebido: "+R(o.sinal)+"\nRestante: "+R(Math.max(0,o.valor-o.sinal))+"\n";if(o.est.length)m+="\nEstado ao entrar: "+o.est.join(", ")+"\n";if(o.testes&&o.testes.length){var td=osTst(o,"def"),tn=osTst(o,"nt");m+="\n*Testes na entrada*\nOK: "+osTst(o,"ok").length+" de "+o.testes.length+"\n"+(td.length?"Com defeito: "+td.join(", ")+"\n":"")+(tn.length?"Não testado: "+tn.join(", ")+"\n":"")+(o.bat?"Saúde da bateria: "+o.bat+"%\n":"")+OSCLA+"\n"}if(o.obs)m+="Obs.: "+o.obs+"\n";if(o.autSen)m+=OSAUT+"\n";m+="\n*TERMO DE GARANTIA*\n"+warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"");return m}
-function aviso(o){return "*OS nº "+o.num+"*: "+(o.status==="Pronto"?"seu aparelho está pronto para retirada.":"status atual: *"+o.status+"*.")}
+function osTok(){var a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",s="",b=new Uint8Array(1);while(s.length<20){crypto.getRandomValues(b);if(b[0]<248)s+=a[b[0]%62]}return s}
+function osLink(o){var b=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,""):"https://victorcamelo97-byte.github.io/hbtech/";return b+"os.html#"+o.tok}
+var OSFR={"Recebido":"foi recebido na loja","Em análise":"está em análise","Em reparo":"está em reparo","Pronto":"está pronto para retirada","Entregue":"foi entregue"};
+function osMsg(o){var n=(o.cliente||"").trim().split(/\s+/)[0],e=(typeof emp==="function"&&emp().nome)||"HBTECH";return "Olá"+(n?", "+n:"")+"! Aqui é da "+e+".\nSeu "+(o.aparelho||"aparelho")+" (OS nº "+o.num+") "+(OSFR[o.status]||"está em andamento")+(o.prev&&o.status!=="Pronto"&&o.status!=="Entregue"?", com previsão para "+o.prev:"")+".\nAcompanhe cada etapa por este link, sem precisar perguntar:\n"+osLink(o)}
+function aviso(o){return "*OS nº "+o.num+"*: "+(o.status==="Pronto"?"seu aparelho está pronto para retirada.":"status atual: *"+o.status+"*.")+(o.tok?"\nAcompanhe por aqui: "+osLink(o):"")}
 function drawOS(){
  ov.innerHTML="";
  var nt=mk("p","hint","");nt.id="osnote";ov.appendChild(nt);
@@ -2371,7 +2375,7 @@ function drawOS(){
   var iv=fim.inp.value.trim();if(iv&&!imeiOk(iv)){se.textContent="O IMEI não confere. Corrija ou deixe em branco.";se.style.color="#e5484d";fim.inp.focus();return}
   var fotos=[],flab=[];OSLOT.forEach(function(z){if(DR.sl[z[0]]){fotos.push(DR.sl[z[0]]);flab.push(z[1])}});DR.x.forEach(function(u,i){fotos.push(u);flab.push("Extra "+(i+1))});
   var n=O.reduce(function(m,o){return Math.max(m,o.num)},0)+1,bv=bi.value.trim();
-  O.unshift({id:Date.now(),num:n,data:new Date().toISOString(),cliente:fc.inp.value.trim(),tel:ft.inp.value.trim(),aparelho:fa.inp.value.trim(),cor:fcor.inp.value.trim(),mem:fmem.inp.value.trim(),imei:iv,servico:fs.inp.value.trim(),valor:+fvv.inp.value||0,sinal:+fsi.inp.value||0,senha:pwi.value.trim(),autSen:cau.checked,defeito:td.value.trim(),obs:to.value.trim(),est:ck.filter(function(c){return c[0].checked}).map(function(c){return c[1]}),fotos:fotos,flab:flab,fmot:f.length?fmi.value.trim():"",testes:OTEST.map(function(t,i){return {n:t[0],r:DR.t[i]}}),bat:bv?String(Math.max(0,Math.min(100,Math.round(+bv)))):"",status:"Recebido"});
+  O.unshift({id:Date.now(),num:n,data:new Date().toISOString(),cliente:fc.inp.value.trim(),tel:ft.inp.value.trim(),aparelho:fa.inp.value.trim(),cor:fcor.inp.value.trim(),mem:fmem.inp.value.trim(),imei:iv,servico:fs.inp.value.trim(),valor:+fvv.inp.value||0,sinal:+fsi.inp.value||0,senha:pwi.value.trim(),autSen:cau.checked,defeito:td.value.trim(),obs:to.value.trim(),est:ck.filter(function(c){return c[0].checked}).map(function(c){return c[1]}),fotos:fotos,flab:flab,fmot:f.length?fmi.value.trim():"",testes:OTEST.map(function(t,i){return {n:t[0],r:DR.t[i]}}),bat:bv?String(Math.max(0,Math.min(100,Math.round(+bv)))):"",status:"Recebido",tok:osTok(),hist:{Recebido:new Date().toISOString()},prev:""});
   DR={fotos:[]};var ok=saveO();drawOS();if(!ok)note("Memória do aparelho cheia: esta OS não foi salva. Remova fotos ou OS antigas e tente de novo.")};
  g.appendChild(sb);g.appendChild(se);ov.appendChild(g);
  var gl=mk("div","grp");gl.appendChild(mk("h2",0,"Ordens de serviço ("+O.length+")"));
@@ -2388,8 +2392,15 @@ function drawOS(){
   var sl=mk("select");ST.forEach(function(s){var op=mk("option",0,s);op.value=s;if(s===o.status)op.selected=true;sl.appendChild(op)});sl.setAttribute("aria-label","Status da OS "+o.num);
   var ac=mk("div","acts"),a1=mk("a","pri","Enviar comprovante"),a2=mk("a",0,"Avisar status");
   a1.target=a2.target="_blank";a1.rel=a2.rel="noopener";a1.href=wlink(o,recibo(o));a2.href=wlink(o,aviso(o));
-  sl.onchange=function(){o.status=sl.value;if(o.status==="Entregue"&&o.senha&&!o.autSen)o.senha="";saveO();a2.href=wlink(o,aviso(o));if(o.status==="Entregue"&&!o.vid)openSale(saleFromOS(o))};
-  ac.appendChild(sl);ac.appendChild(a1);ac.appendChild(a2);
+  sl.onchange=function(){o.status=sl.value;o.hist=o.hist||{};o.hist[o.status]=new Date().toISOString();if(o.status==="Entregue"&&o.senha&&!o.autSen)o.senha="";saveO();a2.href=wlink(o,aviso(o));if(lk1)lk1.href=wlink(o,osMsg(o));if(o.status==="Entregue"&&!o.vid)openSale(saleFromOS(o))};
+  ac.appendChild(sl);ac.appendChild(a1);ac.appendChild(a2);var lk1=null;
+  var pvl=mk("label",0,"Previsão de entrega (aparece no link do cliente)"),pvi=mk("input");pvi.placeholder="Ex.: 02/01 até 18h";pvi.maxLength=40;pvi.value=o.prev||"";pvi.onchange=function(){o.prev=pvi.value.trim();saveO();if(lk1)lk1.href=wlink(o,osMsg(o))};pvl.appendChild(pvi);r.appendChild(pvl);
+  var lb=mk("div","cbox");lb.style.cssText="background:var(--bub);border:0;margin:8px 0";lb.appendChild(mk("b",0,"Link de acompanhamento"));
+  if(o.tok){var lu=mk("div","hint",osLink(o));lu.style.wordBreak="break-all";lb.appendChild(lu);var la=mk("div","acts");lk1=mk("a","pri","Enviar link no WhatsApp");lk1.target="_blank";lk1.rel="noopener";lk1.href=wlink(o,osMsg(o));la.appendChild(lk1);
+   var lc2=mk("button","btn","Copiar link");lc2.onclick=function(){copy(osLink(o),lc2)};la.appendChild(lc2);
+   var lt=mk("button","btn","Trocar link"),ltA=false;lt.onclick=function(){if(!ltA){ltA=true;lt.textContent="Toque de novo: o link antigo para de funcionar";setTimeout(function(){ltA=false;lt.textContent="Trocar link"},4000);return}o.tok=osTok();saveO();drawOS();note("Link da OS "+o.num+" trocado. O antigo não abre mais.")};la.appendChild(lt);lb.appendChild(la)}
+  else{var lg=mk("button","btn","Criar link");lg.onclick=function(){o.tok=osTok();o.hist=o.hist||{Recebido:o.data};saveO();drawOS()};lb.appendChild(lg)}
+  lb.appendChild(mk("div","hint",(typeof SBC!=="undefined"&&SBC?"":"O link só funciona com o app conectado à conta. ")+"O cliente vê só a etapa, a previsão e o valor. Senha, IMEI e fotos não aparecem."));r.appendChild(lb);
   var pdo=mk("button","btn","PDF da OS");pdo.onclick=function(){pdfOS(o,pdo)};ac.appendChild(pdo);
   var lc=mk("button","btn",o.vid&&VEND.some(function(x){return x.id===o.vid})?"✓ No caixa":"Lançar no caixa");lc.onclick=function(){if(o.vid&&VEND.some(function(x){return x.id===o.vid})){tab(7);return}openSale(saleFromOS(o))};ac.appendChild(lc);
   if(o.fotos.length){var sf=mk("button","btn","Compartilhar fotos");sf.onclick=function(){var fs=o.fotos.map(u2f);try{if(navigator.canShare&&navigator.canShare({files:fs}))navigator.share({files:fs,text:"OS "+o.num}).catch(function(){});else note("Este navegador não compartilha fotos direto. Salve as fotos e anexe no WhatsApp.")}catch(e){note("Não consegui compartilhar as fotos daqui.")}};ac.appendChild(sf)}
@@ -3430,6 +3441,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261230023545 -->
+<!-- versao 20261230032402 -->
 </body>
 </html>
