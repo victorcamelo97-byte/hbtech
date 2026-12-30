@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U6ZGSi/n4Zea8jnYm12r21O8MtUxXg+WjoWF0zKfsbc=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E0YuF/tp6PlsFwxrtsCMOWMMKu7HW9rLUp+VBPk2GCQ=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -156,6 +156,22 @@ nav button{font-size:13px;padding:9px 2px}
 #os h2{font-size:15px;margin:0 0 8px}
 #os input:not([type=checkbox]),#os select,#os textarea{width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
 #os label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+.osshots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.osshot{position:relative;border:1.5px dashed var(--line);border-radius:12px;aspect-ratio:3/4;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--bg);color:var(--mute)!important;font-size:12px!important;text-align:center;cursor:pointer;overflow:hidden;margin:0!important}
+.osshot.has{border-style:solid;border-color:var(--ok)}
+.osshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.osshot b{position:absolute;left:0;right:0;bottom:0;background:rgba(10,10,25,.62);color:#fff;font-size:11px;padding:4px 2px}
+.osshot .plus{font-size:24px;line-height:1;color:var(--acc)}
+.osshot input{display:none}
+.osshot button{position:absolute;top:4px;right:4px;padding:2px 9px;border-radius:50%}
+.ostest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ostest .n{font-size:14px;font-weight:600}.ostest .n small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.osseg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.osseg button{border:0;background:var(--card);color:var(--ink);font:600 12px/1 inherit;font-family:inherit;padding:0 9px;min-height:36px;min-width:44px;cursor:pointer}
+.osseg button+button{border-left:1px solid var(--line)}
+.osseg button[aria-pressed=true][data-v=ok]{background:var(--ok);color:#fff}
+.osseg button[aria-pressed=true][data-v=def]{background:#e5484d;color:#fff}
+.osseg button[aria-pressed=true][data-v=nt]{background:#8a89a0;color:#fff}
 #os label.ck{font-size:14px;color:var(--ink);padding:3px 0;margin:0}
 .th{position:relative;display:inline-block;margin:6px 6px 0 0}
 .th img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}
@@ -2243,7 +2259,7 @@ function buildPDF(blocks,title){var E=emp(),W=1654,Hh=2339,M=120;return Promise.
   else if(b.t==="kv"){need(44);x.font="30px Helvetica, Arial, sans-serif";x.fillStyle="#555";x.fillText(b.k,M,y);x.fillStyle="#111";x.font=(b.b?"bold ":"")+"30px Helvetica, Arial, sans-serif";var tw=x.measureText(b.v).width;if(tw>W-2*M-420){y+=40;wrap(b.v,x.font,42);return}x.fillText(b.v,W-M-tw,y);y+=44}
   else if(b.t==="qr"){var qc=qrCanvas(b.v,520);need(qc.height+20);x.drawImage(qc,M,y-10);y+=qc.height+10}
   else if(b.t==="line"){need(20);x.fillStyle="#e5e5e5";x.fillRect(M,y-14,W-2*M,2);y+=16}
-  else if(b.t==="imgs"){var ims=b.list.filter(Boolean),s=300,gap=24,col=Math.floor((W-2*M+gap)/(s+gap));ims.forEach(function(im,i){if(i%col===0){if(i)y+=s+gap;need(s+gap)}var dx=M+(i%col)*(s+gap),r2=Math.min(s/im.width,s/im.height);x.drawImage(im,dx+(s-im.width*r2)/2,y+(s-im.height*r2)/2,im.width*r2,im.height*r2)});if(ims.length)y+=s+gap}});
+  else if(b.t==="imgs"){var ims=b.list.map(function(im,i){return [im,(b.caps&&b.caps[i])||""]}).filter(function(q){return q[0]}),s=300,gap=24,ch=b.caps?40:0,col=Math.floor((W-2*M+gap)/(s+gap));ims.forEach(function(q,i){var im=q[0];if(i%col===0){if(i)y+=s+gap+ch;need(s+gap+ch)}var dx=M+(i%col)*(s+gap),r2=Math.min(s/im.width,s/im.height);x.drawImage(im,dx+(s-im.width*r2)/2,y+(s-im.height*r2)/2,im.width*r2,im.height*r2);if(ch&&q[1]){x.fillStyle="#555";x.font="24px Helvetica, Arial, sans-serif";x.fillText(q[1],dx,y+s+30)}});if(ims.length)y+=s+gap+ch}});
  if(!blocks.semAssin){y+=40;need(330);var sx=M;if(sig){var sh=160,sw=sig.width*sh/sig.height;x.drawImage(sig,sx,y,sw,sh)}y+=170;x.fillStyle="#111";x.fillRect(sx,y,620,3);x.font="28px Helvetica, Arial, sans-serif";x.fillText("Técnico responsável"+(E.tecnico?": "+E.tecnico:""),sx,y+40);
  if(blocks.cliente){x.fillRect(W-M-620,y,620,3);x.fillText("Assinatura do cliente",W-M-620,y+40)}}
  return jpegPDF(pages)})}
@@ -2260,12 +2276,15 @@ function sharePDF(blob,name,btn,text){var o=btn?btn.textContent:"";var f;try{f=n
  var a=mk("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);if(btn){btn.textContent="PDF baixado";setTimeout(function(){btn.textContent=o},1800)}}
 function busy(btn){if(btn)btn.textContent="Gerando PDF…"}
 function slug(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 _-]/g,"").trim().replace(/\s+/g," ")||"cliente"}
-function pdfOS(o,btn){busy(btn);var B=[{t:"kv",k:"Cliente",v:o.cliente||"—"},{t:"kv",k:"Telefone",v:o.tel||"—"},{t:"kv",k:"Aparelho",v:o.aparelho||"—"},{t:"kv",k:"Serviço",v:o.servico||"—"},{t:"kv",k:"Data de entrada",v:new Date(o.data).toLocaleDateString("pt-BR")},{t:"line"},{t:"kv",k:"Valor total",v:R2(o.valor),b:1}];
+function pdfOS(o,btn){busy(btn);var B=[{t:"kv",k:"Cliente",v:o.cliente||"—"},{t:"kv",k:"Telefone",v:o.tel||"—"},{t:"kv",k:"Aparelho",v:o.aparelho||"—"}].concat(o.cor?[{t:"kv",k:"Cor",v:o.cor}]:[]).concat(o.mem?[{t:"kv",k:"Memória",v:o.mem}]:[]).concat(o.imei?[{t:"kv",k:"IMEI",v:o.imei}]:[]).concat([{t:"kv",k:"Serviço",v:o.servico||"—"},{t:"kv",k:"Data de entrada",v:new Date(o.data).toLocaleDateString("pt-BR")},{t:"line"},{t:"kv",k:"Valor total",v:R2(o.valor),b:1}]);
  if(o.sinal){B.push({t:"kv",k:"Sinal recebido",v:R2(o.sinal)});B.push({t:"kv",k:"Restante",v:R2(Math.max(0,o.valor-o.sinal)),b:1})}
  if(o.defeito){B.push({t:"h",v:"Defeito relatado"});B.push({t:"p",v:o.defeito})}
  if(o.est&&o.est.length){B.push({t:"h",v:"Estado do aparelho na entrada"});B.push({t:"p",v:o.est.join(", ")})}
  if(o.obs){B.push({t:"h",v:"Observações"});B.push({t:"p",v:o.obs})}
- if(o.fotos&&o.fotos.length){B.push({t:"h",v:"Fotos na entrada"});B.push({t:"imgs",list:[]});}
+ if(o.fotos&&o.fotos.length){B.push({t:"h",v:"Fotos na entrada"});B.push({t:"imgs",list:[],caps:o.flab||null});}
+ if(o.fmot){B.push({t:"small",v:"Foto que faltou: "+o.fmot})}
+ if(o.testes&&o.testes.length){B.push({t:"h",v:"Testes na entrada"});o.testes.forEach(function(t){B.push({t:"kv",k:t.n,v:OTR[t.r]||"Não testado"})});if(o.bat)B.push({t:"kv",k:"Saúde da bateria",v:o.bat+"%"});B.push({t:"small",v:OSCLA})}
+ B.push({t:"small",v:"A senha do aparelho não aparece neste documento."+(o.autSen?" "+OSAUT:"")});
  B.push({t:"h",v:"Termo de garantia"});B.push({t:"small",v:warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"")});B.cliente=true;
  Promise.all((o.fotos||[]).map(loadImg)).then(function(ims){B.forEach(function(b){if(b.t==="imgs")b.list=ims});return buildPDF(B,"Ordem de Serviço nº "+o.num)}).then(function(bl){sharePDF(bl,"OS "+o.num+" "+slug(o.cliente)+".pdf",btn)})}
 function reciboBlob(v){var c=calc(v),B=[{t:"kv",k:"Cliente",v:v.cliente||"—"}].concat(v.cpf?[{t:"kv",k:"CPF",v:v.cpf}]:[]).concat(v.tel?[{t:"kv",k:"Contato",v:v.tel}]:[]).concat([{t:"kv",k:"Aparelho",v:v.aparelho||"—"},{t:"kv",k:"Data",v:new Date(v.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})},{t:"h",v:String(v.tipo||"").indexOf("atacado")===0?"Itens":"Serviços"}]);
@@ -2278,7 +2297,14 @@ function pdfQuote(q,items,grand,d,btn){busy(btn);var B=[];if(q.cl)B.push({t:"kv"
  buildPDF(B,"Orçamento").then(function(bl){sharePDF(bl,"Orcamento "+slug(q.cl||q.mod)+".pdf",btn)})}
 
 /* ordem de serviço */
-var O=[],DR={fotos:[]},ov=document.getElementById("os"),ST=["Recebido","Em análise","Em reparo","Pronto","Entregue"],EST=["Tela trincada","Riscos na carcaça","Amassados","Tampa trincada","Molhado ou oxidado","Não liga","Veio sem chip","Veio sem capa"];
+var O=[],DR={fotos:[]},ov=document.getElementById("os"),ST=["Recebido","Em análise","Em reparo","Pronto","Entregue"],EST=["Tela trincada","Riscos na carcaça","Amassados","Tampa trincada","Molhado ou oxidado","Veio sem chip","Veio sem capa"];
+var OSLOT=[["frente","Frente"],["traseira","Traseira"],["esq","Lateral esquerda"],["dir","Lateral direita"],["tela","Tela ligada"]],OSXTRA=2;
+var OTEST=[["Face ID ou Touch ID",""],["Câmera traseira","Foto e foco"],["Câmera frontal",""],["Tela e touch","Listras, toque"],["True Tone",""],["Alto-falante",""],["Auricular","Som na ligação"],["Microfone",""],["Carga","Conector e fio"],["Wi-Fi e Bluetooth",""],["Rede e chip","Sinal e ligação"],["Botões","Volume, power, silencioso"],["Vibração",""],["Sensor de proximidade",""]];
+var OTR={ok:"OK",def:"Defeito",nt:"Não testado"},OSCOR=["Preto","Branco","Grafite","Prateado","Dourado","Azul","Azul-sierra","Verde","Verde-alpino","Roxo","Roxo-profundo","Rosa","Vermelho","Amarelo","Meia-noite","Estelar","Titânio-natural","Titânio-preto","Titânio-branco","Titânio-azul","Titânio-deserto","Laranja-cósmico"],OSMEM=["64 GB","128 GB","256 GB","512 GB","1 TB","2 TB"];
+var OSAUT="O cliente autorizou a HBTECH a guardar a senha do aparelho para ajudar a redefinir depois.",OSCLA="O aparelho foi recebido no estado registrado nas fotos e nos testes desta ordem de serviço, conferidos com o cliente no balcão. A garantia não cobre funções marcadas como “defeito” ou “não testado” na entrada, nem danos que já aparecem nas fotos, salvo quando fizerem parte do serviço contratado.";
+function imeiOk(v){v=String(v||"");if(!/^\d{15}$/.test(v))return false;var t=0;for(var i=0;i<15;i++){var d=+v[14-i];if(i%2){d*=2;if(d>9)d-=9}t+=d}return t%10===0}
+function osDev(o){return [o.aparelho,o.mem,o.cor].filter(Boolean).join(" ")}
+function osTst(o,r){return (o.testes||[]).filter(function(t){return t.r===r}).map(function(t){return t.n})}
 var WD=90,TERMO="TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n1. PRAZO\n[PRAZO] O prazo começa a contar na data em que o aparelho é entregue ao cliente (art. 26, §1º, do CDC). Se o defeito for oculto, o prazo começa quando o defeito ficar evidente (art. 26, §3º, do CDC).\n\n2. O QUE A GARANTIA COBRE\nO serviço descrito nesta ordem de serviço e as peças substituídas nele, contra defeito de fabricação da peça ou falha na execução do serviço.\n\n3. PEÇAS UTILIZADAS\nAs peças são novas e originais, ou mantêm as especificações técnicas do fabricante. Peças de outra qualidade (como paralela ou de 1ª linha) só são usadas com autorização do cliente, registrada no orçamento ou na ordem de serviço (art. 21 do CDC).\n\n4. COMO USAR A GARANTIA\nTraga o aparelho com esta ordem de serviço ou o número da OS. Confirmado o defeito coberto, o cliente escolhe entre: refazer o serviço sem custo, receber de volta o valor pago, com correção, ou ter abatimento proporcional do preço (art. 20 do CDC).\n\n5. O QUE A GARANTIA NÃO COBRE\nDefeitos causados depois da entrega por queda, impacto, pressão, contato com líquido ou umidade, oxidação, uso de carregador ou acessório inadequado, abertura ou conserto feito por terceiros, ou alteração de software não oficial. Também não cobre peças e funções que não fizeram parte do serviço.\n\n6. CONTATO COM LÍQUIDO\nDanos causados por contato com água ou qualquer outro líquido (inclusive umidade, vapor, suor, chuva, piscina e mar) não são cobertos, no mesmo critério adotado pela Apple na garantia dela. O contato é identificado pelo indicador de contato com líquido (LCI), que muda de cor quando é molhado, ou por sinais de oxidação. Depois que o aparelho é aberto para reparo, a vedação original contra água deixa de ser garantida, por isso a HBTECH não garante resistência à água após o serviço.\n\n7. ESTADO DO APARELHO E AVISOS\nO estado em que o aparelho chegou fica registrado na ordem de serviço, com fotos. Em alguns modelos de iPhone, a troca de tela, bateria ou câmera pode exibir aviso de peça não original no sistema. Quando informado antes do serviço, esse aviso não é considerado defeito. Recomenda-se fazer backup dos dados antes do serviço.\n\n7. DIREITOS DO CONSUMIDOR\nEsta garantia não exclui nem limita os direitos previstos no Código de Defesa do Consumidor (Lei 8.078/1990).";
 function warrPrazo(){return WD===180?"A HBTECH oferece 180 (cento e oitenta) dias de garantia contratual para o serviço e as peças substituídas, que complementa a garantia legal de 90 dias prevista no art. 26, II, do Código de Defesa do Consumidor (art. 50 do CDC).":"A HBTECH garante o serviço e as peças substituídas por 90 (noventa) dias, prazo da garantia legal previsto no art. 26, II, do Código de Defesa do Consumidor."}
 function warrTpl(){return (WARR&&String(WARR).trim()&&WARR.indexOf("___")<0)?WARR:TERMO}
@@ -2292,7 +2318,7 @@ function note(t){var n=document.getElementById("osnote");if(n)n.textContent=t}
 function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.6))};im.src=r.result};r.readAsDataURL(file)}
 function u2f(u,i){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new File([a],"foto"+(i+1)+".jpg",{type:"image/jpeg"})}
 function wlink(o,txt){var d=(o.tel||"").replace(/\D/g,"");if(d&&d.length<=11)d="55"+d;return "https://wa.me/"+d+"?text="+encodeURIComponent(txt)}
-function recibo(o){var m="*Ordem de Serviço nº "+o.num+"*\n"+(o.aparelho?"Aparelho: "+o.aparelho+"\n":"")+(o.servico?"Serviço: "+o.servico+"\n":"")+"Valor total: *"+R(o.valor)+"*\n";if(o.sinal)m+="Sinal recebido: "+R(o.sinal)+"\nRestante: "+R(Math.max(0,o.valor-o.sinal))+"\n";if(o.est.length)m+="\nEstado ao entrar: "+o.est.join(", ")+"\n";if(o.obs)m+="Obs.: "+o.obs+"\n";m+="\n*TERMO DE GARANTIA*\n"+warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"");return m}
+function recibo(o){var m="*Ordem de Serviço nº "+o.num+"*\n"+(osDev(o)?"Aparelho: "+osDev(o)+"\n":"")+(o.imei?"IMEI: "+o.imei+"\n":"")+(o.servico?"Serviço: "+o.servico+"\n":"")+"Valor total: *"+R(o.valor)+"*\n";if(o.sinal)m+="Sinal recebido: "+R(o.sinal)+"\nRestante: "+R(Math.max(0,o.valor-o.sinal))+"\n";if(o.est.length)m+="\nEstado ao entrar: "+o.est.join(", ")+"\n";if(o.testes&&o.testes.length){var td=osTst(o,"def"),tn=osTst(o,"nt");m+="\n*Testes na entrada*\nOK: "+osTst(o,"ok").length+" de "+o.testes.length+"\n"+(td.length?"Com defeito: "+td.join(", ")+"\n":"")+(tn.length?"Não testado: "+tn.join(", ")+"\n":"")+(o.bat?"Saúde da bateria: "+o.bat+"%\n":"")+OSCLA+"\n"}if(o.obs)m+="Obs.: "+o.obs+"\n";if(o.autSen)m+=OSAUT+"\n";m+="\n*TERMO DE GARANTIA*\n"+warrFull().replace(/^TERMO DE GARANTIA DE SERVIÇO – HBTECH\n\n/,"");return m}
 function aviso(o){return "*OS nº "+o.num+"*: "+(o.status==="Pronto"?"seu aparelho está pronto para retirada.":"status atual: *"+o.status+"*.")}
 function drawOS(){
  ov.innerHTML="";
@@ -2305,36 +2331,64 @@ function drawOS(){
  wr.onclick=function(){if(!wra){wra=true;wr.textContent="Suas edições serão perdidas. Toque de novo";wr.style.color="#e5484d";setTimeout(function(){wra=false;wr.textContent="Restaurar termo padrão";wr.style.color=""},3500);return}WARR="";saveC();drawOS()};
  wa2.appendChild(we);wa2.appendChild(wc);wa2.appendChild(wr);gw.appendChild(wa2);ov.appendChild(gw);
  var g=mk("div","grp");g.id="osnew";g.appendChild(mk("h2",0,"Nova ordem de serviço"));
- var fc=fld("Cliente","text"),ft=fld("Telefone (WhatsApp)","text","","(87) 99999-9999"),fa=fld("Aparelho","text","","iPhone 11"),fs=fld("Serviço combinado","text","","Troca de bateria"),fvv=fld("Valor total (R$)","number","0"),fsi=fld("Sinal recebido (R$)","number","0"),fpw=fld("Senha ou padrão (só você vê)","text");
- ft.inp.inputMode="tel";
- [[fc,ft],[fa,fs],[fvv,fsi]].forEach(function(p){var r=mk("div","f2");r.appendChild(p[0]);r.appendChild(p[1]);g.appendChild(r)});
- g.appendChild(fpw);
+ if(!DR.sl)DR.sl={};if(!DR.x)DR.x=[];if(!DR.t)DR.t=OTEST.map(function(){return "nt"});
+ var fc=fld("Cliente","text"),ft=fld("Telefone (WhatsApp)","text","","(87) 99999-9999"),fa=fld("Aparelho","text","","iPhone 11"),fcor=fld("Cor","text","","Preto"),fmem=fld("Memória","text","","128 GB"),fim=fld("IMEI","text","","15 números (*#06# no teclado)"),fs=fld("Serviço combinado","text","","Troca de bateria"),fvv=fld("Valor total (R$)","number","0"),fsi=fld("Sinal recebido (R$)","number","0");
+ ft.inp.inputMode="tel";fim.inp.inputMode="numeric";fim.inp.maxLength=15;
+ [["oscor",OSCOR,fcor],["osmem",OSMEM,fmem]].forEach(function(d){var dl=mk("datalist");dl.id=d[0];d[1].forEach(function(v){var op=mk("option");op.value=v;dl.appendChild(op)});g.appendChild(dl);d[2].inp.setAttribute("list",d[0])});
+ [[fc,ft],[fcor,fmem]].forEach(function(p,k){if(k===1){fa.style.marginBottom="8px";g.appendChild(fa)}var r=mk("div","f2");r.appendChild(p[0]);r.appendChild(p[1]);g.appendChild(r)});
+ g.appendChild(fim);var imh=mk("p","hint");imh.style.marginTop="-2px";g.appendChild(imh);
+ fim.inp.oninput=function(){var v=fim.inp.value.replace(/\D/g,"");if(v!==fim.inp.value)fim.inp.value=v;imh.style.color="";if(!v){imh.textContent="";return}if(v.length<15){imh.textContent="Faltam "+(15-v.length)+" números.";return}if(imeiOk(v)){imh.textContent="IMEI válido.";imh.style.color="var(--ok)"}else{imh.textContent="Esse IMEI não confere. Confira os números.";imh.style.color="#e5484d"}};
+ var r3=mk("div","f2");r3.appendChild(fs);r3.appendChild(fvv);g.appendChild(r3);var r4=mk("div","f2");r4.appendChild(fsi);r4.appendChild(mk("div"));g.appendChild(r4);
+ var fpw=mk("label",0,"Senha ou padrão do aparelho"),pwr=mk("div"),pwi=mk("input"),pwb=mk("button","btn","Ver");pwr.style.cssText="display:flex;gap:8px";pwi.type="password";pwi.autocomplete="off";pwi.setAttribute("aria-label","Senha do aparelho");pwb.type="button";pwb.onclick=function(){var on=pwi.type==="password";pwi.type=on?"text":"password";pwb.textContent=on?"Esconder":"Ver"};pwr.appendChild(pwi);pwr.appendChild(pwb);fpw.appendChild(pwr);g.appendChild(fpw);
+ var lau=mk("label","ck"),cau=mk("input");cau.type="checkbox";lau.appendChild(cau);lau.appendChild(document.createTextNode(" Cliente autoriza guardar a senha para ajudar a redefinir depois"));g.appendChild(lau);
+ var auh=mk("p","hint");function auT(){auh.textContent="A senha fica escondida até alguém tocar em Ver e não sai no PDF nem no WhatsApp. "+(cau.checked?"Autorizada: continua guardada depois da entrega.":"Sem autorização: é apagada quando a OS vira Entregue.")}cau.onchange=auT;auT();g.appendChild(auh);
  var fd=mk("label",0,"Defeito relatado"),td=mk("textarea");td.rows=2;fd.appendChild(td);g.appendChild(fd);
- g.appendChild(mk("p","hint","Estado do aparelho ao entrar:"));
+ g.appendChild(mk("h2",0,"Fotos na entrada"));var phc=mk("p","hint");g.appendChild(phc);
+ var ph=mk("div","osshots");g.appendChild(ph);
+ var fmw=mk("label",0,"Motivo de faltar foto"),fmi=mk("input");fmi.type="text";fmi.placeholder="Ex.: aparelho não liga";fmw.appendChild(fmi);fmw.style.marginTop="8px";g.appendChild(fmw);
+ function slot(lbl,u,onpick,onrm){var w=mk("label","osshot"+(u?" has":"")),fi=mk("input");fi.type="file";fi.accept="image/*";w.setAttribute("aria-label","Foto: "+lbl);
+  if(u){var im=mk("img");setFoto(im,u);im.alt=lbl;w.appendChild(im);w.appendChild(mk("b",0,lbl));var x=mk("button","btn","×");x.type="button";x.setAttribute("aria-label","Remover foto "+lbl);x.onclick=function(e){e.preventDefault();onrm()};w.appendChild(x)}else{w.appendChild(mk("span","plus","+"));w.appendChild(mk("span",0,lbl))}
+  fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value="";if(f)shrink(f,onpick)};w.appendChild(fi);return w}
+ function falta(){return OSLOT.filter(function(z){return !DR.sl[z[0]]}).map(function(z){return z[1]})}
+ function thumbs(){ph.innerHTML="";OSLOT.forEach(function(z){ph.appendChild(slot(z[1],DR.sl[z[0]],function(u){DR.sl[z[0]]=u;thumbs()},function(){delete DR.sl[z[0]];thumbs()}))});
+  DR.x.forEach(function(u,i){ph.appendChild(slot("Extra "+(i+1),u,function(v){DR.x[i]=v;thumbs()},function(){DR.x.splice(i,1);thumbs()}))});
+  if(DR.x.length<OSXTRA)ph.appendChild(slot("Extra (detalhe)","",function(u){DR.x.push(u);thumbs()},function(){}));
+  var f=falta();phc.textContent=(OSLOT.length-f.length)+" de "+OSLOT.length+" fotos. Toque em cada quadro para tirar a foto ou escolher da galeria.";fmw.style.display=f.length?"":"none"}
+ thumbs();
+ g.appendChild(mk("h2",0,"Testes na entrada"));var tcn=mk("p","hint");g.appendChild(tcn);var tw2=mk("div");g.appendChild(tw2);
+ function tests(){tw2.innerHTML="";var c={ok:0,def:0,nt:0};OTEST.forEach(function(t,i){c[DR.t[i]]++;var r=mk("div","ostest"),n=mk("div","n",t[0]);if(t[1])n.appendChild(mk("small",0,t[1]));r.appendChild(n);var sg=mk("div","osseg");sg.setAttribute("role","group");sg.setAttribute("aria-label",t[0]);
+  [["ok","OK"],["def","Defeito"],["nt","N/T"]].forEach(function(o2){var b=mk("button",0,o2[1]);b.type="button";b.setAttribute("data-v",o2[0]);b.setAttribute("aria-pressed",String(DR.t[i]===o2[0]));b.onclick=function(){DR.t[i]=o2[0];tests()};sg.appendChild(b)});r.appendChild(sg);tw2.appendChild(r)});
+  tcn.textContent=c.ok+" ok · "+c.def+" com defeito · "+c.nt+" não testado"}
+ tests();
+ var bw=mk("label",0,"Saúde da bateria (Ajustes > Bateria), em %"),bi=mk("input");bi.type="number";bi.inputMode="numeric";bi.min="0";bi.max="100";bw.appendChild(bi);bw.style.marginTop="8px";g.appendChild(bw);
+ var nl=mk("button","btn","Não liga: marcar tudo como não testado");nl.type="button";nl.onclick=function(){DR.t=OTEST.map(function(){return "nt"});tests();if(!DR.sl.tela&&!fmi.value.trim())fmi.value="Aparelho não liga"};g.appendChild(nl);
+ g.appendChild(mk("p","hint","Estado físico ao entrar:"));
  var ck=[];EST.forEach(function(x){var l=mk("label","ck"),c=mk("input");c.type="checkbox";l.appendChild(c);l.appendChild(document.createTextNode(" "+x));ck.push([c,x]);g.appendChild(l)});
  var fo=mk("label",0,"Observações"),to=mk("textarea");to.rows=2;fo.style.marginTop="8px";fo.appendChild(to);g.appendChild(fo);
- var ph=mk("div"),fi=mk("input"),pb=mk("label",0,"Fotos do aparelho (câmera ou galeria, até 6)");fi.type="file";fi.accept="image/*";fi.multiple=true;pb.appendChild(fi);g.appendChild(pb);g.appendChild(ph);
- function thumbs(){ph.innerHTML="";DR.fotos.forEach(function(u,i){var w=mk("span","th"),im=mk("img");setFoto(im,u);im.alt="Foto "+(i+1);var x=mk("button","btn","×");x.setAttribute("aria-label","Remover foto "+(i+1));x.onclick=function(){DR.fotos.splice(i,1);thumbs()};w.appendChild(im);w.appendChild(x);ph.appendChild(w)})}
- fi.onchange=function(){Array.prototype.slice.call(fi.files).slice(0,6-DR.fotos.length).forEach(function(f){shrink(f,function(u){DR.fotos.push(u);thumbs()})});fi.value=""};thumbs();
- var sb=mk("button","btn pri","Salvar ordem de serviço");sb.style.marginTop="10px";
- sb.onclick=function(){if(!fc.inp.value.trim()&&!fa.inp.value.trim()){fc.inp.focus();return}
-  var n=O.reduce(function(m,o){return Math.max(m,o.num)},0)+1;
-  O.unshift({id:Date.now(),num:n,data:new Date().toISOString(),cliente:fc.inp.value.trim(),tel:ft.inp.value.trim(),aparelho:fa.inp.value.trim(),servico:fs.inp.value.trim(),valor:+fvv.inp.value||0,sinal:+fsi.inp.value||0,senha:fpw.inp.value.trim(),defeito:td.value.trim(),obs:to.value.trim(),est:ck.filter(function(c){return c[0].checked}).map(function(c){return c[1]}),fotos:DR.fotos,status:"Recebido"});
+ var sb=mk("button","btn pri","Salvar ordem de serviço");sb.style.marginTop="10px";var se=mk("p","hint");se.style.marginTop="8px";
+ sb.onclick=function(){se.textContent="";if(!fc.inp.value.trim()&&!fa.inp.value.trim()){fc.inp.focus();return}
+  var f=falta();if(f.length&&!fmi.value.trim()){se.textContent="Falta a foto: "+f.join(", ")+". Tire a foto ou escreva o motivo no campo acima.";se.style.color="#e5484d";fmi.focus();return}
+  var iv=fim.inp.value.trim();if(iv&&!imeiOk(iv)){se.textContent="O IMEI não confere. Corrija ou deixe em branco.";se.style.color="#e5484d";fim.inp.focus();return}
+  var fotos=[],flab=[];OSLOT.forEach(function(z){if(DR.sl[z[0]]){fotos.push(DR.sl[z[0]]);flab.push(z[1])}});DR.x.forEach(function(u,i){fotos.push(u);flab.push("Extra "+(i+1))});
+  var n=O.reduce(function(m,o){return Math.max(m,o.num)},0)+1,bv=bi.value.trim();
+  O.unshift({id:Date.now(),num:n,data:new Date().toISOString(),cliente:fc.inp.value.trim(),tel:ft.inp.value.trim(),aparelho:fa.inp.value.trim(),cor:fcor.inp.value.trim(),mem:fmem.inp.value.trim(),imei:iv,servico:fs.inp.value.trim(),valor:+fvv.inp.value||0,sinal:+fsi.inp.value||0,senha:pwi.value.trim(),autSen:cau.checked,defeito:td.value.trim(),obs:to.value.trim(),est:ck.filter(function(c){return c[0].checked}).map(function(c){return c[1]}),fotos:fotos,flab:flab,fmot:f.length?fmi.value.trim():"",testes:OTEST.map(function(t,i){return {n:t[0],r:DR.t[i]}}),bat:bv?String(Math.max(0,Math.min(100,Math.round(+bv)))):"",status:"Recebido"});
   DR={fotos:[]};var ok=saveO();drawOS();if(!ok)note("Memória do aparelho cheia: esta OS não foi salva. Remova fotos ou OS antigas e tente de novo.")};
- g.appendChild(sb);ov.appendChild(g);
+ g.appendChild(sb);g.appendChild(se);ov.appendChild(g);
  var gl=mk("div","grp");gl.appendChild(mk("h2",0,"Ordens de serviço ("+O.length+")"));
  if(!O.length)gl.appendChild(mk("p","hint","Nenhuma ordem ainda."));
  O.forEach(function(o){var r=mk("div","srow");
-  r.appendChild(mk("div","t","OS "+o.num+" · "+(o.cliente||"Sem nome")+(o.aparelho?" · "+o.aparelho:"")));
+  r.appendChild(mk("div","t","OS "+o.num+" · "+(o.cliente||"Sem nome")+(osDev(o)?" · "+osDev(o):"")));
+  if(o.imei)r.appendChild(mk("div","hint","IMEI: "+o.imei));
   r.appendChild(mk("div","hint",new Date(o.data).toLocaleDateString("pt-BR")+(o.servico?" · "+o.servico:"")+" · "+R(o.valor)+(o.sinal?" (sinal "+R(o.sinal)+")":"")));
   if(o.defeito)r.appendChild(mk("div","hint","Defeito: "+o.defeito));
   if(o.est.length)r.appendChild(mk("div","hint","Estado: "+o.est.join(", ")));
-  if(o.senha)r.appendChild(mk("div","hint","Senha: "+o.senha+" (só você vê)"));
-  if(o.fotos.length){var pw=mk("div");o.fotos.forEach(function(u,i){var im=mk("img","tt");setFoto(im,u);im.alt="Foto "+(i+1)+" da OS "+o.num;pw.appendChild(im)});r.appendChild(pw)}
+  if(o.testes&&o.testes.length){var tdf=osTst(o,"def"),tnt=osTst(o,"nt");r.appendChild(mk("div","hint","Testes: "+osTst(o,"ok").length+" ok"+(tdf.length?" · defeito: "+tdf.join(", "):"")+(tnt.length?" · "+tnt.length+" não testado":"")+(o.bat?" · bateria "+o.bat+"%":"")))}
+  if(o.senha){var sw=mk("div","hint"),sv2=mk("span",0,"Senha: ••••••"),sbt=mk("button","btn","Ver");sbt.type="button";sbt.style.cssText="padding:2px 10px;margin-left:8px";sbt.onclick=function(){var on=sbt.textContent==="Ver";sv2.textContent="Senha: "+(on?o.senha:"••••••");sbt.textContent=on?"Esconder":"Ver"};sw.appendChild(sv2);sw.appendChild(sbt);sw.appendChild(mk("span",0,o.autSen?" · cliente autorizou guardar":""));r.appendChild(sw)}
+  if(o.fotos.length){var pw=mk("div");o.fotos.forEach(function(u,i){var im=mk("img","tt");setFoto(im,u);im.alt=((o.flab&&o.flab[i])||"Foto "+(i+1))+" da OS "+o.num;im.title=(o.flab&&o.flab[i])||"";pw.appendChild(im)});r.appendChild(pw)}
   var sl=mk("select");ST.forEach(function(s){var op=mk("option",0,s);op.value=s;if(s===o.status)op.selected=true;sl.appendChild(op)});sl.setAttribute("aria-label","Status da OS "+o.num);
   var ac=mk("div","acts"),a1=mk("a","pri","Enviar comprovante"),a2=mk("a",0,"Avisar status");
   a1.target=a2.target="_blank";a1.rel=a2.rel="noopener";a1.href=wlink(o,recibo(o));a2.href=wlink(o,aviso(o));
-  sl.onchange=function(){o.status=sl.value;saveO();a2.href=wlink(o,aviso(o));if(o.status==="Entregue"&&!o.vid)openSale(saleFromOS(o))};
+  sl.onchange=function(){o.status=sl.value;if(o.status==="Entregue"&&o.senha&&!o.autSen)o.senha="";saveO();a2.href=wlink(o,aviso(o));if(o.status==="Entregue"&&!o.vid)openSale(saleFromOS(o))};
   ac.appendChild(sl);ac.appendChild(a1);ac.appendChild(a2);
   var pdo=mk("button","btn","PDF da OS");pdo.onclick=function(){pdfOS(o,pdo)};ac.appendChild(pdo);
   var lc=mk("button","btn",o.vid&&VEND.some(function(x){return x.id===o.vid})?"✓ No caixa":"Lançar no caixa");lc.onclick=function(){if(o.vid&&VEND.some(function(x){return x.id===o.vid})){tab(7);return}openSale(saleFromOS(o))};ac.appendChild(lc);
@@ -3020,7 +3074,7 @@ var LOCALMODE=false,CDB=null,CROOT=null,CASSETS=null,CWAIT=true,CERR="",CUR=1,PE
 var LISTS={apar:{get:function(){return APAR},put:function(a){APAR=a},save:function(){saveA()}},cob:{get:function(){return COB},put:function(a){COB=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveCob()}},vend:{get:function(){return VEND},put:function(a){VEND=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveV()}},emp:{get:function(){return EMP?[EMP]:[]},put:function(a){EMP=a[0]||null},save:function(){saveE()}},batal:{get:function(){return BATAL||[]},put:function(a){BATAL=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveBA()}},bsol:{get:function(){return BSOL},put:function(a){bakAdd(BSOL);var n=bakFix(a);BSOL=a;if(n&&CROOT&&!ISV&&!GUEST){setTimeout(function(){saveBS();toast(n+" solução(ões) da bancada tiveram as fotos recuperadas deste aparelho e enviadas para a nuvem.",6000)},1200)}},save:function(){saveBS()}},resp:{get:function(){return RESP||[]},put:function(a){RESP=a.length?a.sort(function(x,y){return (x.o||0)-(y.o||0)}):null},save:function(){saveR()}},stock:{get:function(){return S},put:function(a){S=a},save:function(){saveS()}},os:{get:function(){return O},put:function(a){O=a.sort(function(x,y){return (y.num||0)-(x.num||0)})},save:function(){saveO()}},laudo:{get:function(){return LAUDOS},put:function(a){LAUDOS=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveLaudo()}},precos:{get:function(){return PRC},put:function(a){PRC=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){savePrc()}},envio:{get:function(){return ENV},put:function(a){ENV=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveEnv()}},imei:{get:function(){return IMEIS},put:function(a){IMEIS=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveI()}},hist:{get:function(){return H},put:function(a){H=a.sort(function(x,y){return (y.t||0)-(x.t||0)})},save:function(){saveH()}}};
 Object.keys(LISTS).forEach(function(k){var L=LISTS[k];L.last=null;L.touched=false;L.timer=0;L.pend={}});
 function cj(v){if(Array.isArray(v))return "["+v.map(cj).join(",")+"]";if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+cj(v[k])}).join(",")+"}";return JSON.stringify(v)}
-function cbody(k,e){var b=JSON.parse(JSON.stringify(e));if(k==="os")b.fotos=(b.fotos||[]).filter(function(u){return String(u).indexOf("data:")!==0});if(k==="bsol"){imgsOf(b);b.imgs=b.imgs.map(function(u){return String(u).indexOf("data:")===0?"":u})}return b}
+function cbody(k,e){var b=JSON.parse(JSON.stringify(e));if(k==="os"){var fl=b.flab;b.fotos=(b.fotos||[]).filter(function(u,i){var ok=String(u).indexOf("data:")!==0;if(fl&&!ok)fl[i]=null;return ok});if(fl)b.flab=fl.filter(function(x){return x!==null})}if(k==="bsol"){imgsOf(b);b.imgs=b.imgs.map(function(u){return String(u).indexOf("data:")===0?"":u})}return b}
 function iid(e){if(e.id===undefined||e.id===null||e.id==="")e.id=String(e.t||(Date.now()+"-"+Math.floor(Math.random()*1e6)));return String(e.id).replace(/[^A-Za-z0-9_.~:@+-]/g,"_")}
 function cready(){return CFG.last!==null&&Object.keys(LISTS).every(function(k){return LISTS[k].last!==null})}
 function cmark(){var s=document.getElementById("saved");if(!s)return;
@@ -3376,6 +3430,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261229214016 -->
+<!-- versao 20261230023545 -->
 </body>
 </html>
