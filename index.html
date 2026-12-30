@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZhKwzbLcT6xsJoC08CkdEuvxfzlQH15OM8f+3k795Es=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/kkbI5sKcQAB2ZNGz+gPrUqe2Y+zZwbUDhRQEYKST1g=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2655,9 +2655,36 @@ function envCheck(){envBadge();var p=pendSlot();if(!p||!CROOT)return;var k="pc_e
  var m=document.getElementById("hbmodal");if((m&&m.style.display==="flex")||(document.getElementById("sheet")||{}).style&&document.getElementById("sheet").style.display==="block")return;
  var c=modal("Hora de enviar as tabelas");c.appendChild(mk("p",0,"Envio das "+p.h+": mande as tabelas de atacado nas listas de transmissão."));var b=mk("button","btn pri","Abrir envio");b.onclick=function(){closeModal();FT="envio";tab(9)};c.appendChild(b)}
 setInterval(envCheck,60000);setTimeout(envCheck,8000);
+/* aviso das tabelas com o app fechado (notificação no celular) */
+var AVK=null;
+function avOk(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+function avIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function avInst(){return navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)}
+function avB64(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function avSub(){return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()})}
+function avChave(){if(AVK)return Promise.resolve(AVK);return SBC.functions.invoke("aviso-tabelas",{body:{modo:"chave"}}).then(function(r){if(r.error||!r.data||!r.data.chave)throw new Error("chave");AVK=r.data.chave;return AVK})}
+function avReg(s){var j=s.toJSON();return SBC.rpc("push_inscrever",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_aparelho:avIOS()?"iPhone":"Outro"}).then(function(r){if(r.error)throw r.error;return s})}
+function drawAviso(v){if(GUEST||!SBC)return;var c=mk("div","cbox");c.appendChild(mk("h3",0,"🔔 Aviso no celular"));var st=mk("p","hint","Conferindo…"),bx=mk("div");c.appendChild(st);c.appendChild(bx);v.appendChild(c);
+ function bt(t,cls,fn){var b=mk("button","btn"+(cls?" "+cls:""),t);b.onclick=function(){fn(b)};bx.appendChild(b);return b}
+ function draw(){bx.innerHTML="";
+  if(!avOk()){st.textContent=avIOS()&&!avInst()?"No iPhone, o aviso só funciona com o HBTECH instalado na Tela de Início. Abra o app no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. Depois abra pelo ícone e volte aqui.":"Este aparelho ou navegador não aceita aviso com o app fechado. No iPhone, use o HBTECH instalado na Tela de Início (iOS 16.4 ou mais novo).";return}
+  if(Notification.permission==="denied"){st.textContent="As notificações do HBTECH estão bloqueadas neste aparelho. No iPhone: Ajustes › Notificações › HBTECH › Permitir Notificações. Depois volte aqui.";return}
+  avSub().then(function(s){
+   if(s&&Notification.permission==="granted"){st.textContent="Ligado neste aparelho. No horário marcado, se o envio ainda não estiver marcado, o celular avisa mesmo com o app fechado.";avReg(s).catch(function(){});
+    bt("Mandar um aviso de teste","",function(b){b.disabled=true;SBC.functions.invoke("aviso-tabelas",{body:{modo:"teste"}}).then(function(r){b.disabled=false;if(r.error||!r.data)throw new Error("f");toast(r.data.enviados?"Aviso de teste enviado. Ele chega em alguns segundos.":"Não consegui mandar o teste. Desligue e ligue o aviso de novo.",5000)}).catch(function(){b.disabled=false;toast("Não consegui mandar o teste agora.",4000)})});
+    bt("Desligar neste aparelho","",function(b){b.disabled=true;SBC.rpc("push_remover",{p_endpoint:s.endpoint}).then(function(){return s.unsubscribe()}).then(draw,draw)});return}
+   st.textContent="Desligado neste aparelho. Ligue para o celular avisar nos horários de envio, mesmo com o app fechado.";
+   avChave().catch(function(){});
+   bt("Ligar aviso neste aparelho","pri",function(b){b.disabled=true;st.textContent="Ligando…";
+    Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("negado");return avChave()}).then(function(k){return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s0){return s0||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:avB64(k)})})})}).then(avReg).then(function(){toast("Aviso ligado neste aparelho.",4000);draw()}).catch(function(e){b.disabled=false;st.textContent=(e&&e.message==="negado")?"Você não permitiu as notificações. No iPhone: Ajustes › Notificações › HBTECH › Permitir Notificações.":"Não consegui ligar o aviso agora. Confira a internet e tente de novo."})})
+  }).catch(function(){st.textContent="Não consegui conferir o aviso neste aparelho."})}
+ draw()}
+function abrirEnvio(n){if(!GUEST&&CROOT&&ME&&(ISA||ISV)){FT="envio";tab(9);return}if((n||0)<90)setTimeout(function(){abrirEnvio((n||0)+1)},1000)}
+try{if(/[?&]abrir=envio\b/.test(location.search)){history.replaceState(null,"",location.pathname);setTimeout(abrirEnvio,500)}}catch(e){}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(ev){if(ev.data&&ev.data.abrir==="envio")abrirEnvio()});
 function drawEnvio(v){var C=envCfg(),hd=mk("div","bhd"),bk=mk("button","back","‹");bk.setAttribute("aria-label","Voltar");bk.onclick=function(){FT=null;drawFerr()};var h=mk("h2",0,"Tabelas de atacado");h.appendChild(mk("small",0,"PDF atualizado com o estoque de agora"));hd.appendChild(bk);hd.appendChild(h);v.appendChild(hd);
  var c1=mk("div","cbox");c1.appendChild(mk("h3",0,"Envios de hoje"));var SL=slots();if(!SL.length)c1.appendChild(mk("p","hint","Nenhum horário marcado. Adicione abaixo."));
- SL.forEach(function(x){var r=mk("div","ihist"),a=mk("div");a.appendChild(mk("b",0,x.h));if(x.log)a.appendChild(mk("div","hint","Enviado às "+new Date(x.log.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+(x.log.por?" por "+x.log.por:"")));r.appendChild(a);r.appendChild(mk("span","tag "+(x.st==="ok"?"ok":x.st==="pend"?"imp":""),x.st==="ok"?"Enviado":x.st==="pend"?"Pendente":"Mais tarde"));r.style.padding="6px 0";c1.appendChild(r)});v.appendChild(c1);
+ SL.forEach(function(x){var r=mk("div","ihist"),a=mk("div");a.appendChild(mk("b",0,x.h));if(x.log)a.appendChild(mk("div","hint","Enviado às "+new Date(x.log.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+(x.log.por?" por "+x.log.por:"")));r.appendChild(a);r.appendChild(mk("span","tag "+(x.st==="ok"?"ok":x.st==="pend"?"imp":""),x.st==="ok"?"Enviado":x.st==="pend"?"Pendente":"Mais tarde"));r.style.padding="6px 0";c1.appendChild(r)});v.appendChild(c1);drawAviso(v);
  var c2=mk("div","cbox");c2.appendChild(mk("h3",0,"Enviar agora"));
  var chosen={};TABS.forEach(function(t){chosen[t[0]]=C.tabs[t[0]]!==false;var lb=mk("label",0),ck=mk("input");ck.type="checkbox";ck.checked=chosen[t[0]];ck.onchange=function(){chosen[t[0]]=ck.checked};var n=tabRows(t[0]).reduce(function(s,x){return s+x.items.length},0);lb.appendChild(ck);lb.appendChild(document.createTextNode(" "+t[1]+" ("+n+" ite"+(n===1?"m":"ns")+")"));lb.style.cssText="display:block;font-size:15px;margin:6px 0";c2.appendChild(lb)});
  var go=mk("button","btn pri","📤 Gerar PDFs e enviar no WhatsApp"),st=mk("p","hint");c2.appendChild(go);c2.appendChild(st);
@@ -2675,7 +2702,7 @@ function drawEnvio(v){var C=envCfg(),hd=mk("div","bhd"),bk=mk("button","back","�
   c3.appendChild(mk("p","hint","Tabelas que vêm marcadas:"));TABS.forEach(function(t){var lb=mk("label",0),ck=mk("input");ck.type="checkbox";ck.checked=C.tabs[t[0]]!==false;ck.onchange=function(){C.tabs[t[0]]=ck.checked;saveE()};lb.appendChild(ck);lb.appendChild(document.createTextNode(" "+t[1]));lb.style.cssText="display:inline-block;margin:0 14px 6px 0;font-size:14px";c3.appendChild(lb)});
   var ml=mk("label",0,"Mensagem para mandar junto (copie e cole)"),mt=mk("textarea","fld");mt.rows=3;mt.style.fontSize="15px";mt.style.letterSpacing="0";mt.value=C.msg||"";mt.onchange=function(){C.msg=mt.value;saveE()};ml.appendChild(mt);ml.style.cssText="display:block;font-size:12px;color:var(--mute);margin-top:8px";c3.appendChild(ml)}
  if(!ISV)drawTabNova(v);
- c3.appendChild(mk("p","hint","O app avisa quando passar do horário e ele estiver aberto. Para ser avisado com o app fechado, crie um alarme no celular nesses horários."));v.appendChild(c3);
+ c3.appendChild(mk("p","hint","Com o app aberto, ele avisa na tela quando passar do horário. Com o app fechado, quem ligou o Aviso no celular (acima) recebe a notificação, se o envio ainda não estiver marcado."));v.appendChild(c3);
  var hs=ENV.filter(function(r){return r.dia!==hoje()}).slice(0,10);if(hs.length){v.appendChild(mk("div","secl","ENVIOS ANTERIORES"));hs.forEach(function(r){var c=mk("div","cbox");c.appendChild(mk("b",0,r.dia.split("-").reverse().join("/")+" · "+r.slot));c.appendChild(mk("div","hint",(r.tabs||[]).map(function(k){return (TABS.filter(function(t){return t[0]===k})[0]||[0,k])[1]}).join(", ")+(r.por?" · "+r.por:"")));v.appendChild(c)})}}
 /* lançar tabela nova: lê o texto e atualiza preços do estoque */
 function tClean(l){return String(l).replace(/[*_~`]/g," ").replace(/[^\p{L}\p{N}$,.\-\/+()%: ]/gu," ").replace(/\s+/g," ").trim()}
@@ -3441,6 +3468,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261230032402 -->
+<!-- versao 20261230042935 -->
 </body>
 </html>
