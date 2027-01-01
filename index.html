@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9+qBVTZXVToDV+DB/o9cXNhIm8HxQdSXu2axI0njL2k=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ptBfSqo2kkAY3ejHdHPtqLR9xisSZRKsoaETaTNlURc=' 'sha256-kiqeME7fYoGI5h97i4YE9xLT10XFDPHfE7EnA3AuCWY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://serpapi.com https://*.serpapi.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sbgrstbmqefevhpkpnpp.supabase.co wss://sbgrstbmqefevhpkpnpp.supabase.co https://data-api.binance.vision; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>HBTECH – Preço certo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2331,6 +2331,9 @@ function osAplica(o,L){var r=laudoOS(L),old=o.testes||[];o.testes=OTEST.map(func
 function osTodosNT(o){return !(o.testes||[]).some(function(t){return t.r!=="nt"})&&!o.bat}
 function laudoVer(L){TST=JSON.parse(JSON.stringify(L));TST.salvo=true;TSTPUB=false;var w2=document.getElementById("tester");if(!w2){w2=mk("div");w2.id="tester";document.body.appendChild(w2)}w2.style.display="block";TST.step=TDEF.length;tDraw()}
 function qrImg(tok){var w=mk("div");w.style.cssText="display:flex;justify-content:center;margin:8px 0";var im=new Image();im.src=qrCanvas(tLinkOS(tok),240).toDataURL("image/png");im.alt="QR Code do teste do iPhone";im.style.cssText="width:min(240px,100%);height:auto;image-rendering:pixelated;border-radius:12px;background:#fff";w.appendChild(im);return w}
+function drTokSet(t){try{if(t)localStorage.setItem("pc_drtok",JSON.stringify({k:t,t:Date.now()}));else localStorage.removeItem("pc_drtok")}catch(e){}}
+function drTokGet(){try{var x=JSON.parse(localStorage.getItem("pc_drtok")||"null");if(x&&x.k&&Date.now()-x.t<432e5)return x.k}catch(e){}return ""}
+function laudosSemOS(excl){var seen={},out=[];LAUDOS.forEach(function(L){if(!L.otok||L.otok===excl||seen[L.otok]||Date.now()-(L.t||0)>2*864e5)return;if(O.some(function(o){return o.ttok===L.otok}))return;seen[L.otok]=1;out.push(L)});return out.sort(function(a,b){return (b.t||0)-(a.t||0)}).slice(0,3)}
 var OSLB={},DRLH=null;
 function osLaudoSync(){var ch=false;O.forEach(function(o){if(!o.ttok||o.status==="Entregue")return;var L=laudosDe(o.ttok)[0];if(!L||o.lseen===L.id)return;o.lseen=L.id;ch=true;if(osTodosNT(o))osAplica(o,L)});if(ch)saveO();Object.keys(OSLB).forEach(function(id){try{OSLB[id]()}catch(e){}});if(DRLH)try{DRLH()}catch(e){}}
 function osLink(o){var b=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,""):"https://victorcamelo97-byte.github.io/hbtech/";return b+"os.html#"+o.tok}
@@ -2348,7 +2351,7 @@ function drawOS(){
  wr.onclick=function(){if(!wra){wra=true;wr.textContent="Suas edições serão perdidas. Toque de novo";wr.style.color="#e5484d";setTimeout(function(){wra=false;wr.textContent="Restaurar termo padrão";wr.style.color=""},3500);return}WARR="";saveC();drawOS()};
  wa2.appendChild(we);wa2.appendChild(wc);wa2.appendChild(wr);gw.appendChild(wa2);ov.appendChild(gw);
  var g=mk("div","grp");g.id="osnew";g.appendChild(mk("h2",0,"Nova ordem de serviço"));
- if(!DR.sl)DR.sl={};if(!DR.x)DR.x=[];if(!DR.t)DR.t=OTEST.map(function(){return "nt"});
+ if(!DR.sl)DR.sl={};if(!DR.x)DR.x=[];if(!DR.t)DR.t=OTEST.map(function(){return "nt"});if(!DR.ttok)DR.ttok=drTokGet();
  var fc=fld("Cliente","text"),ft=fld("Telefone (WhatsApp)","text","","(87) 99999-9999"),fa=fld("Aparelho","text","","iPhone 11"),fcor=fld("Cor","text","","Preto"),fmem=fld("Memória","text","","128 GB"),fim=fld("IMEI","text","","15 números (*#06# no teclado)"),fs=fld("Serviço combinado","text","","Troca de bateria"),fvv=fld("Valor total (R$)","number","0"),fsi=fld("Sinal recebido (R$)","number","0");
  ft.inp.inputMode="tel";fim.inp.inputMode="numeric";fim.inp.maxLength=15;
  [["oscor",OSCOR,fcor],["osmem",OSMEM,fmem]].forEach(function(d){var dl=mk("datalist");dl.id=d[0];d[1].forEach(function(v){var op=mk("option");op.value=v;dl.appendChild(op)});g.appendChild(dl);d[2].inp.setAttribute("list",d[0])});
@@ -2378,11 +2381,12 @@ function drawOS(){
   tcn.textContent=c.ok+" ok · "+c.def+" com defeito · "+c.nt+" não testado"}
  tests();
  var bw=mk("label",0,"Saúde da bateria (Ajustes > Bateria), em %"),bi=mk("input");bi.type="number";bi.inputMode="numeric";bi.min="0";bi.max="100";bw.appendChild(bi);bw.style.marginTop="8px";g.appendChild(bw);
- var qop=true;function qdraw(){qb.innerHTML="";qb.appendChild(mk("b",0,"Testar pelo QR Code"));
-  if(!DR.ttok){qb.appendChild(mk("div","hint","O teste abre no próprio iPhone do cliente e os resultados preenchem os testes abaixo sozinhos."));var bq=mk("button","btn pri","Mostrar QR Code do teste");bq.type="button";bq.style.marginTop="8px";bq.onclick=function(){DR.ttok=osTok();qop=true;qdraw()};qb.appendChild(bq);return}
+ var qop=true;function qorf(){var LL=laudosSemOS(DR.ttok);if(!LL.length||laudosDe(DR.ttok).length)return;var w=mk("div");w.style.marginTop="10px";w.appendChild(mk("div","hint","Laudos que chegaram sem OS salva (por exemplo, se o app fechou antes de salvar):"));LL.forEach(function(L){var r=mk("div","acts");r.style.alignItems="center";r.appendChild(mk("span","hint",lHora(L.t)+" · "+(L.aparelho||"iPhone")+" · "+laudoCont(L)));var u=mk("button","btn","Usar nesta OS");u.type="button";u.onclick=function(){DR.ttok=L.otok;drTokSet(L.otok);DR.lapl=null;qop=false;qdraw()};r.appendChild(u);w.appendChild(r)});qb.appendChild(w)}
+ function qdraw(){qb.innerHTML="";qb.appendChild(mk("b",0,"Testar pelo QR Code"));
+  if(!DR.ttok){qb.appendChild(mk("div","hint","O teste abre no próprio iPhone do cliente e os resultados preenchem os testes abaixo sozinhos."));var bq=mk("button","btn pri","Mostrar QR Code do teste");bq.type="button";bq.style.marginTop="8px";bq.onclick=function(){DR.ttok=osTok();drTokSet(DR.ttok);qop=true;qdraw()};qb.appendChild(bq);qorf();return}
   var L=laudosDe(DR.ttok)[0];if(L&&DR.lapl!==L.id){var r=laudoOS(L);DR.t=r.t.map(function(x,i){return x!=="nt"?x:DR.t[i]});if(r.bat)bi.value=r.bat;DR.lapl=L.id;qop=false;tests()}
-  if(L){var lh=mk("div","hint","✓ Laudo recebido em "+lHora(L.t)+": "+laudoCont(L)+". Os testes abaixo foram preenchidos com ele. Confira com o cliente e ajuste se precisar.");lh.style.color="var(--ok)";qb.appendChild(lh);var la=mk("div","acts"),lv=mk("button","btn","Ver laudo");lv.type="button";lv.onclick=function(){laudoVer(L)};la.appendChild(lv);if(!qop){var lq=mk("button","btn","Testar de novo");lq.type="button";lq.onclick=function(){qop=true;qdraw()};la.appendChild(lq)}qb.appendChild(la)}
-  if(qop){qb.appendChild(mk("div","hint","Aponte a câmera do iPhone do cliente para o QR Code. O teste abre nele, sem login. Quando terminar e tocar em Salvar laudo, os testes abaixo se preenchem."));qb.appendChild(qrImg(DR.ttok));var qc=mk("button","btn","Copiar link do teste");qc.type="button";qc.onclick=function(){copy(tLinkOS(DR.ttok),qc)};qb.appendChild(qc);if(!SBC)qb.appendChild(mk("div","hint","O app precisa estar conectado à conta para o laudo chegar aqui."))}}
+  if(L){var lh=mk("div","hint","✓ Laudo recebido em "+lHora(L.t)+": "+laudoCont(L)+". Os testes abaixo foram preenchidos com ele. Confira com o cliente e ajuste se precisar.");lh.style.color="var(--ok)";qb.appendChild(lh);var la=mk("div","acts"),lv=mk("button","btn","Ver laudo");lv.type="button";lv.onclick=function(){laudoVer(L)};la.appendChild(lv);var lx=mk("button","btn","Não é deste aparelho");lx.type="button";lx.onclick=function(){DR.ttok="";DR.lapl=null;drTokSet("");DR.t=OTEST.map(function(){return "nt"});bi.value="";tests();qdraw()};la.appendChild(lx);if(!qop){var lq=mk("button","btn","Testar de novo");lq.type="button";lq.onclick=function(){qop=true;qdraw()};la.appendChild(lq)}qb.appendChild(la)}
+  if(qop){qb.appendChild(mk("div","hint","Aponte a câmera do iPhone do cliente para o QR Code. O teste abre nele, sem login. Quando terminar e tocar em Salvar laudo, os testes abaixo se preenchem."));qb.appendChild(qrImg(DR.ttok));var qc=mk("button","btn","Copiar link do teste");qc.type="button";qc.onclick=function(){copy(tLinkOS(DR.ttok),qc)};qb.appendChild(qc);if(!SBC)qb.appendChild(mk("div","hint","O app precisa estar conectado à conta para o laudo chegar aqui."))}if(!L)qorf()}
  DRLH=function(){if(!qb.isConnected){DRLH=null;return}qdraw()};qdraw();
  var nl=mk("button","btn","Não liga: marcar tudo como não testado");nl.type="button";nl.onclick=function(){DR.t=OTEST.map(function(){return "nt"});tests();if(!DR.sl.tela&&!fmi.value.trim())fmi.value="Aparelho não liga"};g.appendChild(nl);
  g.appendChild(mk("p","hint","Estado físico ao entrar:"));
@@ -2395,7 +2399,7 @@ function drawOS(){
   var fotos=[],flab=[];OSLOT.forEach(function(z){if(DR.sl[z[0]]){fotos.push(DR.sl[z[0]]);flab.push(z[1])}});DR.x.forEach(function(u,i){fotos.push(u);flab.push("Extra "+(i+1))});
   var n=O.reduce(function(m,o){return Math.max(m,o.num)},0)+1,bv=bi.value.trim();
   O.unshift({id:Date.now(),num:n,data:new Date().toISOString(),cliente:fc.inp.value.trim(),tel:ft.inp.value.trim(),aparelho:fa.inp.value.trim(),cor:fcor.inp.value.trim(),mem:fmem.inp.value.trim(),imei:iv,servico:fs.inp.value.trim(),valor:+fvv.inp.value||0,sinal:+fsi.inp.value||0,senha:pwi.value.trim(),autSen:cau.checked,defeito:td.value.trim(),obs:to.value.trim(),est:ck.filter(function(c){return c[0].checked}).map(function(c){return c[1]}),fotos:fotos,flab:flab,fmot:f.length?fmi.value.trim():"",testes:OTEST.map(function(t,i){return {n:t[0],r:DR.t[i]}}),bat:bv?String(Math.max(0,Math.min(100,Math.round(+bv)))):"",status:"Recebido",tok:osTok(),ttok:DR.ttok||"",lapl:DR.lapl||"",lseen:(laudosDe(DR.ttok)[0]||{}).id||"",hist:{Recebido:new Date().toISOString()},prev:""});
-  DR={fotos:[]};var ok=saveO();drawOS();if(!ok)note("Memória do aparelho cheia: esta OS não foi salva. Remova fotos ou OS antigas e tente de novo.")};
+  DR={fotos:[]};drTokSet("");var ok=saveO();drawOS();if(!ok)note("Memória do aparelho cheia: esta OS não foi salva. Remova fotos ou OS antigas e tente de novo.")};
  g.appendChild(sb);g.appendChild(se);ov.appendChild(g);
  var gl=mk("div","grp");gl.appendChild(mk("h2",0,"Ordens de serviço ("+O.length+")"));
  if(!O.length)gl.appendChild(mk("p","hint","Nenhuma ordem ainda."));
@@ -3497,6 +3501,6 @@ load();loadS();loadO();drawHist();dbLoad();cinit();
 bub("Fale ou escreva o serviço. Exemplos: “bateria iPhone 11 pro João”, “tampa iPhone 13”, “troca de tela A54, peça 180 reais”.","bot");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){});var _r=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_r)return;_r=true;var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))location.reload()})}</script>
-<!-- versao 20261231122633 -->
+<!-- versao 20270101155613 -->
 </body>
 </html>
